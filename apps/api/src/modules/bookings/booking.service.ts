@@ -1,9 +1,9 @@
-import type { BookingDto } from '@ebs/shared';
+import type { BookingDto, MyBookingDto, Page, PageQuery } from '@ebs/shared';
 import type { Clock } from '../../shared/clock';
 import { ConflictError } from '../../shared/errors';
 import type { EventRepository } from '../events/event.repository';
 import { eventNotFound } from '../events/event.service';
-import { toBookingDto } from './booking.mapper';
+import { toBookingDto, toMyBookingDto } from './booking.mapper';
 import type { BookingRepository } from './booking.repository';
 
 const eventStarted = () =>
@@ -28,6 +28,13 @@ export function createBookingService(
   };
 
   return {
+    async listMine(userId: string, { page, limit }: PageQuery): Promise<Page<MyBookingDto>> {
+      const offset = (page - 1) * limit;
+      const { rows, total } = await bookings.listByUser(userId, { limit, offset });
+      const now = clock.now();
+      return { data: rows.map((row) => toMyBookingDto(row, now)), meta: { page, limit, total } };
+    },
+
     async book(userId: string, eventId: string, tickets: number): Promise<BookingDto> {
       const booking = await bookings.reserve({ userId, eventId, tickets, now: clock.now() });
       if (!booking) throw await reservationFailure(eventId);

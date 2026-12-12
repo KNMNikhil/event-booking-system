@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { BookingStatus } from './enums';
+import type { EventDto } from './events';
 
 export const bookTicketsSchema = z.strictObject({
   tickets: z
@@ -20,4 +21,11 @@ export interface BookingDto {
   status: BookingStatus;
   bookedAt: string;
   cancelledAt: string | null;
+}
+
+/** A booking as listed for its owner, with enough of the event to display a ticket. */
+export interface MyBookingDto extends BookingDto {
+  event: Pick<EventDto, 'id' | 'code' | 'name' | 'venue' | 'category' | 'startsAt' | 'imageUrl'>;
+  /** True while the booking is confirmed and the event has not started. */
+  cancellable: boolean;
 }

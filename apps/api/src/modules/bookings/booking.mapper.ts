@@ -1,6 +1,6 @@
-import type { BookingDto } from '@ebs/shared';
+import type { BookingDto, MyBookingDto } from '@ebs/shared';
 import { toRupees } from '../../shared/money';
-import type { BookingRecord } from './booking.repository';
+import type { BookingRecord, BookingWithEvent } from './booking.repository';
 
 export const toBookingDto = (booking: BookingRecord): BookingDto => ({
   id: booking.id,
@@ -13,3 +13,19 @@ export const toBookingDto = (booking: BookingRecord): BookingDto => ({
   bookedAt: booking.bookedAt.toISOString(),
   cancelledAt: booking.cancelledAt?.toISOString() ?? null,
 });
+
+export function toMyBookingDto({ booking, event }: BookingWithEvent, now: Date): MyBookingDto {
+  return {
+    ...toBookingDto(booking),
+    event: {
+      id: event.id,
+      code: event.code,
+      name: event.name,
+      venue: event.venue,
+      category: event.category,
+      startsAt: event.startsAt.toISOString(),
+      imageUrl: event.imageUrl,
+    },
+    cancellable: booking.status === 'confirmed' && event.startsAt > now,
+  };
+}
