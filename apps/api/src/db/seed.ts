@@ -11,6 +11,12 @@ const required = (name: string): string => {
   return value;
 };
 
+// The deployment build passes --if-configured: no seed accounts set means nothing to seed.
+if (process.argv.includes('--if-configured') && !process.env.ADMIN_EMAIL) {
+  console.log('ADMIN_EMAIL is not set; skipping the seed.');
+  process.exit(0);
+}
+
 const env = loadEnv(process.env);
 const handle = await openDatabase(env.databaseUrl);
 try {
