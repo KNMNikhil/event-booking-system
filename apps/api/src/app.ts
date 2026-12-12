@@ -1,5 +1,9 @@
 import express, { type Express } from 'express';
+import helmet from 'helmet';
 import type { Database } from './db/client';
+import { errorHandler, notFound } from './middleware/errorHandler';
+import { requestLogger } from './middleware/requestLogger';
+import { healthRoutes } from './modules/health.routes';
 import type { Clock } from './shared/clock';
 
 export interface AppConfig {
@@ -16,6 +20,18 @@ export interface AppDependencies {
   config: AppConfig;
 }
 
-export function createApp(_dependencies: AppDependencies): Express {
-  return express();
+/** Builds the Express application without listening, so tests and serverless can both use it. */
+export function createApp({ db, config }: AppDependencies): Express {
+  const app = express();
+  // Behind Vercel's proxy the client IP is in X-Forwarded-For; the rate limiter needs it.
+  app.set('trust proxy', 1);
+  app.use(requestLogger(config.logLevel));
+  app.use(helmet());
+  app.use(express.json({ limit: '10kb' }));
+
+  app.use('/api/health', healthRoutes(db));
+
+  app.use(notFound);
+  app.use(errorHandler);
+  return app;
 }
