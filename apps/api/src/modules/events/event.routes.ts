@@ -31,5 +31,10 @@ export function eventRoutes(events: EventService, signedIn: RequestHandler): Rou
     res.json(await events.update(id, parseInput(updateEventSchema, req.body)));
   });
 
+  router.delete('/:id', ...adminOnly, async (req, res) => {
+    await events.remove(parseId(req.params.id));
+    res.status(204).end();
+  });
+
   return router;
 }

@@ -1,7 +1,7 @@
 import { and, asc, count, eq, gt, gte, ilike, lte, type SQL } from 'drizzle-orm';
 import type { Database } from '../../db/client';
 import { isUniqueViolation } from '../../db/errors';
-import { events } from '../../db/schema';
+import { bookings, events } from '../../db/schema';
 
 export type EventRecord = typeof events.$inferSelect;
 export type NewEvent = typeof events.$inferInsert;
@@ -39,6 +39,8 @@ export interface EventRepository {
   create(event: NewEvent): Promise<EventRecord | null>;
   /** Returns null if there is no such event, or 'code-taken' if the new code is in use. */
   update(id: string, changes: Partial<NewEvent>): Promise<EventRecord | 'code-taken' | null>;
+  /** Refuses to delete an upcoming event that still has confirmed bookings. */
+  remove(id: string, now: Date): Promise<'deleted' | 'not-found' | 'has-bookings'>;
   findById(id: string): Promise<EventRecord | null>;
   /** Matching events, soonest first, with the total number of matches. */
   list(
@@ -60,6 +62,24 @@ export const createEventRepository = (db: Database): EventRepository => ({
       if (isUniqueViolation(error)) return 'code-taken';
       throw error;
     }
+  },
+  async remove(id, now) {
+    return db.transaction(async (tx) => {
+      // Locking the row makes a concurrent booking wait until this decision is made.
+      const [event] = await tx.select().from(events).where(eq(events.id, id)).for('update');
+      if (!event) return 'not-found';
+
+      if (event.startsAt > now) {
+        const [active] = await tx
+          .select({ id: bookings.id })
+          .from(bookings)
+          .where(and(eq(bookings.eventId, id), eq(bookings.status, 'confirmed')))
+          .limit(1);
+        if (active) return 'has-bookings';
+      }
+      await tx.delete(events).where(eq(events.id, id));
+      return 'deleted';
+    });
   },
   async findById(id) {
     const [event] = await db.select().from(events).where(eq(events.id, id));

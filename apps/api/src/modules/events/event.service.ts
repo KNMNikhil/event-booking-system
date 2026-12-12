@@ -75,6 +75,15 @@ export function createEventService(events: EventRepository, clock: Clock) {
       return toEventDto(result);
     },
 
+    async remove(id: string): Promise<void> {
+      const outcome = await events.remove(id, clock.now());
+      if (outcome === 'not-found') throw eventNotFound();
+      if (outcome === 'has-bookings') {
+        const message = 'This event has confirmed bookings and cannot be deleted before it starts.';
+        throw new ConflictError(message, 'EVENT_HAS_ACTIVE_BOOKINGS');
+      }
+    },
+
     async create({ ticketPrice, ...input }: CreateEventInput): Promise<EventDto> {
       assertInFuture(input.startsAt);
       const event = await events.create({ ...input, ticketPricePaise: toPaise(ticketPrice) });
