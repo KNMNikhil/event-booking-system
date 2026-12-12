@@ -24,6 +24,7 @@ export const pageOf = <T>(data: T[]) => ({
 export const eventHandlers = (events: EventDto[]) => [
   http.get('*/api/events', () => HttpResponse.json(pageOf(events))),
   http.get('*/api/events/search', () => HttpResponse.json(pageOf(events))),
+  http.get('*/api/public/events', () => HttpResponse.json(pageOf(events))),
 ];
 
 export const apiError = (status: number, code: string, message: string) =>

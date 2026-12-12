@@ -79,7 +79,9 @@ describe('signing in and out', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Sign out' }));
 
-    expect(await screen.findByRole('heading', { name: 'Welcome back' })).toBeInTheDocument();
+    // Signing out by choice returns to the home page, without asking to sign straight back in.
+    expect(await screen.findByRole('button', { name: 'Log in' })).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(sessionStore.load()).toBeNull();
   });
 

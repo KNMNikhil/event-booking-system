@@ -8,5 +8,6 @@ afterEach(() => {
   cleanup();
   server.resetHandlers();
   localStorage.clear();
+  document.documentElement.removeAttribute('data-theme');
 });
 afterAll(() => server.close());
