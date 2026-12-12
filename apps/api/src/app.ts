@@ -39,7 +39,7 @@ export function createApp({ db, clock, config }: AppDependencies): Express {
   app.use(express.json({ limit: '10kb' }));
 
   app.use('/api/health', healthRoutes(db));
-  app.use('/api/auth', authRoutes(auth));
+  app.use('/api/auth', authRoutes(auth, config.authRateLimit));
 
   app.use(notFound);
   app.use(errorHandler);

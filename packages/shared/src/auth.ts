@@ -18,6 +18,12 @@ export const registerSchema = z.strictObject({
 });
 export type RegisterInput = z.infer<typeof registerSchema>;
 
+export const loginSchema = z.strictObject({
+  email,
+  password: z.string().min(1, 'Enter your password.').max(200),
+});
+export type LoginInput = z.infer<typeof loginSchema>;
+
 export interface UserDto {
   id: string;
   name: string;
