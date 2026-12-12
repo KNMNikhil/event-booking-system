@@ -38,6 +38,17 @@ export const createEventSchema = z.strictObject({
 });
 export type CreateEventInput = z.infer<typeof createEventSchema>;
 
+export const pageSchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(100).default(100),
+});
+export type PageQuery = z.infer<typeof pageSchema>;
+
+export interface Page<T> {
+  data: T[];
+  meta: { page: number; limit: number; total: number };
+}
+
 export interface EventDto {
   id: string;
   code: string;

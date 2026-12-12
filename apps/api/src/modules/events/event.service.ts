@@ -1,12 +1,14 @@
-import type { CreateEventInput, EventDto } from '@ebs/shared';
+import type { CreateEventInput, EventDto, Page, PageQuery } from '@ebs/shared';
 import type { Clock } from '../../shared/clock';
-import { ConflictError, ValidationError } from '../../shared/errors';
+import { ConflictError, NotFoundError, ValidationError } from '../../shared/errors';
 import { toPaise } from '../../shared/money';
 import { toEventDto } from './event.mapper';
 import type { EventRepository } from './event.repository';
 
 const codeTaken = (code: string) =>
   new ConflictError(`An event with code ${code} already exists.`, 'EVENT_CODE_TAKEN');
+
+export const eventNotFound = () => new NotFoundError('Event not found.', 'EVENT_NOT_FOUND');
 
 export function createEventService(events: EventRepository, clock: Clock) {
   const assertInFuture = (startsAt: Date) => {
@@ -17,6 +19,18 @@ export function createEventService(events: EventRepository, clock: Clock) {
   };
 
   return {
+    async listUpcoming({ page, limit }: PageQuery): Promise<Page<EventDto>> {
+      const offset = (page - 1) * limit;
+      const { rows, total } = await events.listUpcoming(clock.now(), { limit, offset });
+      return { data: rows.map(toEventDto), meta: { page, limit, total } };
+    },
+
+    async getById(id: string): Promise<EventDto> {
+      const event = await events.findById(id);
+      if (!event) throw eventNotFound();
+      return toEventDto(event);
+    },
+
     async create({ ticketPrice, ...input }: CreateEventInput): Promise<EventDto> {
       assertInFuture(input.startsAt);
       const event = await events.create({ ...input, ticketPricePaise: toPaise(ticketPrice) });
