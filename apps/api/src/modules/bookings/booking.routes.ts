@@ -17,5 +17,9 @@ export function bookingRoutes(bookings: BookingService, signedIn: RequestHandler
     res.json(await bookings.listMine(authOf(res).userId, parseInput(pageSchema, req.query)));
   });
 
+  router.post('/bookings/:id/cancel', signedIn, async (req, res) => {
+    res.json(await bookings.cancel(authOf(res).userId, parseId(req.params.id)));
+  });
+
   return router;
 }

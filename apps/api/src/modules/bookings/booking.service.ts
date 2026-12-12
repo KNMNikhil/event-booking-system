@@ -1,6 +1,6 @@
 import type { BookingDto, MyBookingDto, Page, PageQuery } from '@ebs/shared';
 import type { Clock } from '../../shared/clock';
-import { ConflictError } from '../../shared/errors';
+import { ConflictError, ForbiddenError, NotFoundError } from '../../shared/errors';
 import type { EventRepository } from '../events/event.repository';
 import { eventNotFound } from '../events/event.service';
 import { toBookingDto, toMyBookingDto } from './booking.mapper';
@@ -27,7 +27,26 @@ export function createBookingService(
     return new ConflictError(message, 'INSUFFICIENT_SEATS');
   };
 
+  /** Explains why a cancellation matched no row. */
+  const cancellationFailure = async (bookingId: string, userId: string) => {
+    const found = await bookings.findWithEvent(bookingId);
+    if (!found) return new NotFoundError('Booking not found.', 'BOOKING_NOT_FOUND');
+    if (found.booking.userId !== userId) {
+      return new ForbiddenError('Only the person who booked can cancel.', 'NOT_BOOKING_OWNER');
+    }
+    if (found.booking.status === 'cancelled') {
+      return new ConflictError('This booking is already cancelled.', 'BOOKING_ALREADY_CANCELLED');
+    }
+    return eventStarted();
+  };
+
   return {
+    async cancel(userId: string, bookingId: string): Promise<BookingDto> {
+      const booking = await bookings.cancel({ bookingId, userId, now: clock.now() });
+      if (!booking) throw await cancellationFailure(bookingId, userId);
+      return toBookingDto(booking);
+    },
+
     async listMine(userId: string, { page, limit }: PageQuery): Promise<Page<MyBookingDto>> {
       const offset = (page - 1) * limit;
       const { rows, total } = await bookings.listByUser(userId, { limit, offset });
