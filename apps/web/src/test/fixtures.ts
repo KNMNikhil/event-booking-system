@@ -1,4 +1,4 @@
-import type { EventDto } from '@ebs/shared';
+import type { EventDto, MyBookingDto } from '@ebs/shared';
 import { http, HttpResponse } from 'msw';
 
 export const anEvent = (overrides: Partial<EventDto> = {}): EventDto => ({
@@ -28,3 +28,21 @@ export const eventHandlers = (events: EventDto[]) => [
 
 export const apiError = (status: number, code: string, message: string) =>
   HttpResponse.json({ error: { code, message } }, { status });
+
+export const aBooking = (overrides: Partial<MyBookingDto> = {}): MyBookingDto => {
+  const { id, code, name, venue, category, startsAt, imageUrl } = anEvent();
+  return {
+    id: '7f3a9c21-0000-4000-8000-000000000001',
+    userId: 'u1',
+    eventId: id,
+    tickets: 2,
+    unitPrice: 450,
+    totalPrice: 900,
+    status: 'confirmed',
+    bookedAt: '2027-01-15T10:00:00.000Z',
+    cancelledAt: null,
+    cancellable: true,
+    event: { id, code, name, venue, category, startsAt, imageUrl },
+    ...overrides,
+  };
+};
