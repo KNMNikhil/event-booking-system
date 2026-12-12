@@ -1,0 +1,7 @@
+node_modules
+dist
+coverage
+prompts
+docs/test-report
+apps/api/drizzle
+package-lock.json
