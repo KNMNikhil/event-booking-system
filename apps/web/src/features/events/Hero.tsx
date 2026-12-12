@@ -39,7 +39,7 @@ export function Hero({ events }: { events: EventDto[] }) {
           </p>
           <BookButton event={event} label="Book tickets" className="mt-6" />
         </div>
-        <div className="shadow-soft mx-auto aspect-[3/4] w-48 overflow-hidden rounded-2xl sm:w-60">
+        <div className="shadow-soft mx-auto hidden aspect-[3/4] w-48 md:block overflow-hidden rounded-2xl sm:w-60">
           <Poster code={event.code} category={event.category} imageUrl={event.imageUrl} />
         </div>
       </div>

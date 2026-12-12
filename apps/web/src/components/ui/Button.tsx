@@ -20,7 +20,7 @@ export function Button({ variant = 'primary', size = 'md', className, ...props }
     <button
       type="button"
       className={cx(
-        'inline-flex items-center justify-center gap-2 rounded-full font-medium transition-colors',
+        'inline-flex items-center justify-center gap-2 rounded-full font-medium whitespace-nowrap transition-colors',
         'disabled:cursor-not-allowed disabled:opacity-45',
         variants[variant],
         sizes[size],

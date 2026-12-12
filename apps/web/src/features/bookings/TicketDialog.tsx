@@ -62,7 +62,7 @@ export function TicketDialog({ booking, onClose }: { booking: MyBookingDto; onCl
                 <Detail label="Venue" value={event.venue} />
                 <Detail label="Seating" value="General admission" right />
                 <Detail label="Guests" value={`Admits ${booking.tickets}`} />
-                <Detail label="Total paid" value={formatPrice(booking.totalPrice)} right />
+                <Detail label="Total" value={formatPrice(booking.totalPrice)} right />
               </dl>
               <Perforation />
 
