@@ -24,7 +24,7 @@ test('capture the main screens', async ({ page }) => {
 
   await page.goto('/');
   await page.getByRole('article', { name: 'The Lantern Keeper' }).getByRole('link').last().click();
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'The Lantern Keeper' })).toBeVisible();
   await shot(page, '04-event-detail');
 
   await page.getByRole('button', { name: 'Book' }).click();
@@ -35,6 +35,8 @@ test('capture the main screens', async ({ page }) => {
   await expect(page.getByText('Admits 2')).toBeVisible();
   await shot(page, '06-e-ticket');
   await page.getByRole('button', { name: 'Close' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Cancel booking' })).toBeVisible();
   await shot(page, '07-my-bookings');
 
   await page.setViewportSize({ width: 390, height: 844 });

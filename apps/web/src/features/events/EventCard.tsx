@@ -23,6 +23,7 @@ export function EventCard({ event }: { event: EventDto }) {
       >
         <Poster
           code={event.code}
+          name={event.name}
           category={event.category}
           imageUrl={event.imageUrl}
           className="transition-transform duration-500 group-hover:scale-[1.03]"

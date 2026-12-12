@@ -22,7 +22,12 @@ export function Hero({ events }: { events: EventDto[] }) {
       className="border-line bg-surface relative mb-10 overflow-hidden rounded-3xl border"
     >
       <div className="absolute inset-0 scale-110 opacity-25 blur-3xl" aria-hidden>
-        <Poster code={event.code} category={event.category} imageUrl={event.imageUrl} />
+        <Poster
+          code={event.code}
+          name={event.name}
+          category={event.category}
+          imageUrl={event.imageUrl}
+        />
       </div>
       <div
         key={event.id}
@@ -40,7 +45,12 @@ export function Hero({ events }: { events: EventDto[] }) {
           <BookButton event={event} label="Book tickets" className="mt-6" />
         </div>
         <div className="shadow-soft mx-auto hidden aspect-[3/4] w-48 md:block overflow-hidden rounded-2xl sm:w-60">
-          <Poster code={event.code} category={event.category} imageUrl={event.imageUrl} />
+          <Poster
+            code={event.code}
+            name={event.name}
+            category={event.category}
+            imageUrl={event.imageUrl}
+          />
         </div>
       </div>
       {events.length > 1 && (

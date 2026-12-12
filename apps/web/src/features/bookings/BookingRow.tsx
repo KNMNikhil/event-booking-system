@@ -19,7 +19,12 @@ export function BookingRow({ booking, onView }: { booking: MyBookingDto; onView:
   return (
     <li className="bg-surface border-line flex overflow-hidden rounded-2xl border">
       <div className={cx('hidden w-28 shrink-0 sm:block', cancelled && 'opacity-40 grayscale')}>
-        <Poster code={event.code} category={event.category} imageUrl={event.imageUrl} />
+        <Poster
+          code={event.code}
+          name={event.name}
+          category={event.category}
+          imageUrl={event.imageUrl}
+        />
       </div>
       <div className="min-w-0 flex-1 p-4">
         <p className="text-accent text-xs font-medium">{formatDateTime(event.startsAt)}</p>

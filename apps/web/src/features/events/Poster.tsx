@@ -12,25 +12,36 @@ const PALETTES: Record<EventCategory, [string, string, string]> = {
   other: ['#1f1f24', '#55555f', '#c4bfb6'],
 };
 
+/** Theatre is the showcase, so its posters also vary in colour from one production to the next. */
+const THEATRE_VARIANTS: [string, string, string][] = [
+  PALETTES.theatre,
+  ['#101f26', '#2f5560', '#c7b58f'],
+  ['#2a1410', '#7a3b2e', '#d8b48c'],
+  ['#171a30', '#414a74', '#bfae93'],
+  ['#1d2318', '#56604a', '#d3c29a'],
+];
+
 const hash = (text: string) =>
   [...text].reduce((total, char) => (total * 31 + char.charCodeAt(0)) >>> 0, 7);
 
 interface Props {
   code: string;
+  name: string;
   category: EventCategory;
   imageUrl: string | null;
   className?: string;
 }
 
 /** The event's image, or an original abstract poster generated from its code and category. */
-export function Poster({ code, category, imageUrl, className }: Props) {
+export function Poster({ code, name, category, imageUrl, className }: Props) {
   const id = useId();
   if (imageUrl) {
     return <img src={imageUrl} alt="" className={cx('size-full object-cover', className)} />;
   }
 
-  const [deep, mid, light] = PALETTES[category];
   const seed = hash(code);
+  const [deep, mid, light] =
+    category === 'theatre' ? THEATRE_VARIANTS[seed % THEATRE_VARIANTS.length]! : PALETTES[category];
   const pick = (shift: number, range: number) => (seed >>> shift) % range;
 
   return (
@@ -91,6 +102,21 @@ export function Poster({ code, category, imageUrl, className }: Props) {
         stroke={light}
         strokeOpacity="0.35"
       />
+      {/* A large initial, like the drop cap on a printed programme. */}
+      <text
+        x="150"
+        y="246"
+        textAnchor="middle"
+        fontSize="120"
+        fill={light}
+        fillOpacity="0.55"
+        style={{ fontFamily: 'var(--font-display)' }}
+      >
+        {name
+          .replace(/^(the|a|an)\s+/i, '')
+          .charAt(0)
+          .toUpperCase()}
+      </text>
       <rect width="300" height="400" filter={`url(#${id}-grain)`} />
     </svg>
   );

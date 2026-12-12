@@ -52,7 +52,12 @@ export function TicketDialog({ booking, onClose }: { booking: MyBookingDto; onCl
               className="bg-surface relative overflow-hidden rounded-3xl px-6 pt-3 pb-6"
             >
               <div className="ring-champagne/40 -mx-3 aspect-[16/9] overflow-hidden rounded-2xl ring-1">
-                <Poster code={event.code} category={event.category} imageUrl={event.imageUrl} />
+                <Poster
+                  code={event.code}
+                  name={event.name}
+                  category={event.category}
+                  imageUrl={event.imageUrl}
+                />
               </div>
               <h2 className="mt-5 text-center text-2xl leading-tight">{event.name}</h2>
               <Perforation />

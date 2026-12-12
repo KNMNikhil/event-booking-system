@@ -26,7 +26,12 @@ export function EventDetailPage() {
       </Link>
       <div className="grid gap-8 md:grid-cols-[18rem_1fr] lg:grid-cols-[20rem_1fr_18rem]">
         <div className="shadow-soft mx-auto aspect-[3/4] w-full max-w-xs overflow-hidden rounded-2xl">
-          <Poster code={event.code} category={event.category} imageUrl={event.imageUrl} />
+          <Poster
+            code={event.code}
+            name={event.name}
+            category={event.category}
+            imageUrl={event.imageUrl}
+          />
         </div>
         <div>
           <p className="text-accent text-sm font-medium">
