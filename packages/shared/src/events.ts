@@ -44,6 +44,14 @@ export const pageSchema = z.object({
 });
 export type PageQuery = z.infer<typeof pageSchema>;
 
+export const updateEventSchema = createEventSchema
+  .omit({ seatsAvailable: true })
+  .partial()
+  // Seats change through bookings and add-seats only; overwriting the count could lose a booking.
+  .extend({ seatsAvailable: z.never('Use add-seats to change the seat count.').optional() })
+  .refine((changes) => Object.keys(changes).length > 0, 'Send at least one field to change.');
+export type UpdateEventInput = z.infer<typeof updateEventSchema>;
+
 /** Empty query parameters (`?name=`) mean "no filter". */
 const optional = <T extends z.ZodType>(schema: T) =>
   z.preprocess((value) => (value === '' ? undefined : value), schema.optional());

@@ -1,4 +1,4 @@
-import { createEventSchema, pageSchema, searchSchema } from '@ebs/shared';
+import { createEventSchema, pageSchema, searchSchema, updateEventSchema } from '@ebs/shared';
 import { Router, type RequestHandler } from 'express';
 import { authOf, requireRole } from '../../middleware/authenticate';
 import { parseId, parseInput } from '../../shared/validation';
@@ -24,6 +24,11 @@ export function eventRoutes(events: EventService, signedIn: RequestHandler): Rou
 
   router.post('/', ...adminOnly, async (req, res) => {
     res.status(201).json(await events.create(parseInput(createEventSchema, req.body)));
+  });
+
+  router.put('/:id', ...adminOnly, async (req, res) => {
+    const id = parseId(req.params.id);
+    res.json(await events.update(id, parseInput(updateEventSchema, req.body)));
   });
 
   return router;

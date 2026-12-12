@@ -1,5 +1,6 @@
 import { and, asc, count, eq, gt, gte, ilike, lte, type SQL } from 'drizzle-orm';
 import type { Database } from '../../db/client';
+import { isUniqueViolation } from '../../db/errors';
 import { events } from '../../db/schema';
 
 export type EventRecord = typeof events.$inferSelect;
@@ -36,6 +37,8 @@ function toWhere(f: EventFilters): SQL | undefined {
 export interface EventRepository {
   /** Returns null when the event code is already taken. */
   create(event: NewEvent): Promise<EventRecord | null>;
+  /** Returns null if there is no such event, or 'code-taken' if the new code is in use. */
+  update(id: string, changes: Partial<NewEvent>): Promise<EventRecord | 'code-taken' | null>;
   findById(id: string): Promise<EventRecord | null>;
   /** Matching events, soonest first, with the total number of matches. */
   list(
@@ -48,6 +51,15 @@ export const createEventRepository = (db: Database): EventRepository => ({
   async create(event) {
     const [created] = await db.insert(events).values(event).onConflictDoNothing().returning();
     return created ?? null;
+  },
+  async update(id, changes) {
+    try {
+      const [updated] = await db.update(events).set(changes).where(eq(events.id, id)).returning();
+      return updated ?? null;
+    } catch (error) {
+      if (isUniqueViolation(error)) return 'code-taken';
+      throw error;
+    }
   },
   async findById(id) {
     const [event] = await db.select().from(events).where(eq(events.id, id));

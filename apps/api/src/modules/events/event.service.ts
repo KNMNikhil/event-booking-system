@@ -5,6 +5,7 @@ import type {
   PageQuery,
   SearchQuery,
   UserRole,
+  UpdateEventInput,
 } from '@ebs/shared';
 import type { Clock } from '../../shared/clock';
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../../shared/errors';
@@ -58,6 +59,20 @@ export function createEventService(events: EventRepository, clock: Clock) {
       const event = await events.findById(id);
       if (!event) throw eventNotFound();
       return toEventDto(event);
+    },
+
+    async update(id: string, input: UpdateEventInput): Promise<EventDto> {
+      const { ticketPrice, ...changes } = input;
+      if (changes.startsAt) assertInFuture(changes.startsAt);
+
+      const result = await events.update(id, {
+        ...changes,
+        ...(ticketPrice === undefined ? {} : { ticketPricePaise: toPaise(ticketPrice) }),
+        updatedAt: clock.now(),
+      });
+      if (result === 'code-taken') throw codeTaken(changes.code!);
+      if (!result) throw eventNotFound();
+      return toEventDto(result);
     },
 
     async create({ ticketPrice, ...input }: CreateEventInput): Promise<EventDto> {
