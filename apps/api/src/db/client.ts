@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import type { PgDatabase, PgQueryResultHKT } from 'drizzle-orm/pg-core';
+import type { Pool } from 'pg';
 import * as schema from './schema';
 
 /** The query interface shared by the node-postgres and PGlite drivers. */
@@ -14,11 +15,15 @@ export interface DbHandle {
 const migrationsFolder = () => fileURLToPath(new URL('../../drizzle', import.meta.url));
 
 /** A pooled connection to a PostgreSQL server (Neon in production, Docker locally). */
-export async function createPostgresDb(connectionString: string): Promise<DbHandle> {
+export async function createPostgresDb(
+  connectionString: string,
+  onPool?: (pool: Pool) => void,
+): Promise<DbHandle> {
   const { default: pg } = await import('pg');
   const { drizzle } = await import('drizzle-orm/node-postgres');
   const { migrate } = await import('drizzle-orm/node-postgres/migrator');
-  const pool = new pg.Pool({ connectionString, max: 5 });
+  const pool = new pg.Pool({ connectionString, max: 5, idleTimeoutMillis: 5_000 });
+  onPool?.(pool);
   const db = drizzle(pool, { schema });
   return {
     db,
