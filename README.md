@@ -1,0 +1,215 @@
+# Marquee: event ticket booking
+
+A full-stack ticket booking system built for Incubyte's TDD Kata. People browse upcoming theatre,
+concert, conference, sports and comedy events, book tickets and cancel them. Admins manage events
+and seats.
+
+**Live demo:** _added after the first deployment_
+
+| Demo account | Email              | Password         |
+| ------------ | ------------------ | ---------------- |
+| User         | `demo@example.com` | `Demo-user-2026` |
+
+The sign-in page has a **Use demo account** button. Admin credentials for the live site are shared
+with the submission; local development uses the values in [.env.example](.env.example).
+
+## Screenshots
+
+| Discover                                           | Events and filters                                |
+| -------------------------------------------------- | ------------------------------------------------- |
+| ![Discover page](docs/screenshots/02-discover.png) | ![Event grid](docs/screenshots/03-event-grid.png) |
+
+| Event detail                                          | Booking                                                 |
+| ----------------------------------------------------- | ------------------------------------------------------- |
+| ![Event detail](docs/screenshots/04-event-detail.png) | ![Booking dialog](docs/screenshots/05-book-tickets.png) |
+
+| E-ticket                                      | My bookings                                         |
+| --------------------------------------------- | --------------------------------------------------- |
+| ![E-ticket](docs/screenshots/06-e-ticket.png) | ![My bookings](docs/screenshots/07-my-bookings.png) |
+
+| Admin console                                   | Add an event                                               |
+| ----------------------------------------------- | ---------------------------------------------------------- |
+| ![Admin console](docs/screenshots/09-admin.png) | ![Add event form](docs/screenshots/10-admin-add-event.png) |
+
+<details>
+<summary>Sign-in and phone layout</summary>
+
+![Sign in](docs/screenshots/01-sign-in.png)
+
+<img src="docs/screenshots/08-mobile-discover.png" alt="Discover page on a phone" width="300">
+</details>
+
+## Features
+
+- Register and sign in with JWT authentication; user and admin roles.
+- Upcoming events with search by name and filters for venue, category, date range and price.
+- Book a chosen number of tickets. The button is disabled for sold-out and started events.
+- My Bookings with upcoming, past and cancelled tabs, cancellation and a printable e-ticket.
+- Admin console to add, edit and delete events and to add seats.
+
+## Tech stack
+
+| Layer    | Choice                                                                                  |
+| -------- | --------------------------------------------------------------------------------------- |
+| API      | Node 24, TypeScript, Express 5, zod, Drizzle ORM                                        |
+| Database | PostgreSQL (Neon in production; embedded PGlite or Docker locally)                      |
+| Web      | React 19, Vite, Tailwind CSS 4, React Router, TanStack Query, React Hook Form, Radix UI |
+| Testing  | Vitest, Supertest, Testing Library, MSW, Playwright, axe                                |
+| Delivery | Vercel, GitHub Actions                                                                  |
+
+The API and web app share their validation rules and types through `packages/shared`.
+Design decisions are explained in [docs/architecture.md](docs/architecture.md).
+
+## Run it locally
+
+You need Node 24. No database install is required: if `DATABASE_URL` is empty, the API uses an
+embedded PostgreSQL ([PGlite](https://pglite.dev)) stored on disk in `.data/`.
+
+```bash
+git clone https://github.com/KNMNikhil/event-booking-system.git
+cd event-booking-system
+npm ci
+cp .env.example .env
+```
+
+**Backend** (http://localhost:4000):
+
+```bash
+npm run db:seed
+npm run dev -w apps/api
+```
+
+**Frontend** (http://localhost:5173), in a second terminal:
+
+```bash
+npm run dev -w apps/web
+```
+
+`npm run dev` starts both at once. `npm run db:seed -- --reset` restores the demo data.
+
+To use a PostgreSQL server instead, run `docker compose up -d db` and set
+`DATABASE_URL=postgres://ebs:ebs@localhost:5432/ebs` in `.env`. The embedded database allows one
+process at a time, so stop the API before seeding it.
+
+## API
+
+All `/api/events` and `/api/bookings` routes need `Authorization: Bearer <token>`.
+
+| Method | Path                        | Who    | Purpose                                                                            |
+| ------ | --------------------------- | ------ | ---------------------------------------------------------------------------------- |
+| POST   | `/api/auth/register`        | anyone | Create an account                                                                  |
+| POST   | `/api/auth/login`           | anyone | Get a token                                                                        |
+| GET    | `/api/events`               | user   | Upcoming events                                                                    |
+| GET    | `/api/events/search`        | user   | `name`, `venue`, `category`, `from`, `to`, `minPrice`, `maxPrice`, `page`, `limit` |
+| GET    | `/api/events/:id`           | user   | One event                                                                          |
+| POST   | `/api/events`               | admin  | Add an event                                                                       |
+| PUT    | `/api/events/:id`           | admin  | Update details (not the seat count)                                                |
+| DELETE | `/api/events/:id`           | admin  | Delete an event                                                                    |
+| POST   | `/api/events/:id/add-seats` | admin  | `{ "seats": 10 }`                                                                  |
+| POST   | `/api/events/:id/book`      | user   | `{ "tickets": 2 }`                                                                 |
+| GET    | `/api/bookings/me`          | user   | Your bookings                                                                      |
+| POST   | `/api/bookings/:id/cancel`  | owner  | Cancel and return the seats                                                        |
+| GET    | `/api/health`               | anyone | Service and database status                                                        |
+
+Errors have one shape:
+
+```json
+{ "error": { "code": "INSUFFICIENT_SEATS", "message": "..." } }
+```
+
+## Business rules
+
+| Rule                                                        | Response when broken            |
+| ----------------------------------------------------------- | ------------------------------- |
+| Event codes are unique, ignoring case and spaces            | 409 `EVENT_CODE_TAKEN`          |
+| Tickets are a whole number of at least 1                    | 400 `INVALID_TICKET_COUNT`      |
+| You cannot book more seats than remain, even concurrently   | 409 `INSUFFICIENT_SEATS`        |
+| Started or past events cannot be booked                     | 409 `EVENT_ALREADY_STARTED`     |
+| Only the owner can cancel a booking                         | 403 `NOT_BOOKING_OWNER`         |
+| A booking is cancelled once                                 | 409 `BOOKING_ALREADY_CANCELLED` |
+| No cancellation after the event starts                      | 409 `EVENT_ALREADY_STARTED`     |
+| An upcoming event with confirmed bookings cannot be deleted | 409 `EVENT_HAS_ACTIVE_BOOKINGS` |
+
+A failed booking never changes the seat count, and a booking keeps the price paid even if the
+event's price changes later.
+
+## Tests
+
+```bash
+npm test
+npm run test:coverage
+npm run test:e2e
+npm run test:report
+```
+
+The latest results and coverage are in [docs/test-report/SUMMARY.md](docs/test-report/SUMMARY.md).
+The browser tests use your installed Google Chrome and a throwaway database. The concurrency test
+runs against a real PostgreSQL server in CI (`TEST_DATABASE_URL`) and against PGlite locally.
+
+### Test-driven development
+
+Features were built as pairs of commits: a failing test marked `[red]`, then the smallest change
+that passes it marked `[green]`. `git log --oneline --reverse` shows the sequence. The browser
+tests, the concurrency check and the later visual changes were written after the code.
+
+## Deploy to Vercel
+
+1. Import the repository into Vercel.
+2. Add a Neon Postgres database from the Vercel Marketplace (this sets `DATABASE_URL`).
+3. Add these environment variables for Production:
+
+   | Name                                    | Value                        |
+   | --------------------------------------- | ---------------------------- |
+   | `JWT_SECRET`                            | 32 or more random characters |
+   | `ADMIN_EMAIL`, `ADMIN_PASSWORD`         | the admin account            |
+   | `DEMO_USER_EMAIL`, `DEMO_USER_PASSWORD` | the demo account above       |
+
+4. Deploy. The build applies migrations and seeds the accounts and demo events.
+5. Check it: `npm run smoke -- https://your-app.vercel.app`
+
+## Known limitations and next steps
+
+- The login rate limit is kept in memory, so each serverless instance counts separately.
+- The token lives in `localStorage`; a strict Content-Security-Policy reduces the risk.
+  Short-lived tokens with `httpOnly` refresh cookies would be the next step.
+- Tickets are general admission. A theatre seat map is the next feature.
+- No payments, idempotency keys, waitlist or generated API documentation.
+- Events, venues and tickets are invented; the ticket barcode and QR code are not scanned anywhere.
+
+## My AI Usage
+
+### Tools
+
+- **Claude Code** with **Claude Opus 5.5**: the first plan.
+- **Claude Code** with **Claude Sonnet 5.5**: the refined plan, code, tests, debugging and these
+  documents.
+
+The raw, unedited session history is in [prompts/](prompts/). Every AI-assisted commit carries a
+`Co-authored-by:` trailer, enforced by a commit hook.
+
+### How it was used
+
+| Area     | What the AI did                                                          | What I decided                                                                |
+| -------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
+| Planning | Turned the assessment into screens, API, schema and a two-day schedule   | Theatre as the showcase, seat map only as a stretch goal                      |
+| Design   | Proposed colours, type and the ticket layout                             | Supplied the District and ticket references; asked for muted, minimal colours |
+| Code     | Wrote the failing tests from the business rules, then the implementation | Required tests to pass before anything is pushed                              |
+| Delivery | Wrote hooks, CI, scripts and documentation                               | Run pushes and deployment myself; commits are under my name                   |
+
+### How the output was checked
+
+Type checking, linting, unit, integration, component and browser tests, coverage gates and an
+automated accessibility scan. The AI also walked through the running app in a browser.
+
+### Reflection
+
+- **Where it helped:** turning each business rule into a test before writing code, and covering a
+  full stack within two days.
+- **Where it went wrong:** a commit linter rejected two test commits and their files slipped into
+  the following `[green]` commits. Later, a scripted edit failed halfway and several commits were
+  labelled `[green]` while nine tests failed. Both times the local, unpushed history was rebuilt,
+  and later commits went through a script that ran the tests and refused a label that did not
+  match the result.
+- **What only showed up on screen:** a button label wrapping on phones, identical-looking posters
+  and a screenshot taken before a dialog had closed all passed the automated tests. Looking at the
+  app was still necessary.
