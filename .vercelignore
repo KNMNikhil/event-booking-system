@@ -1,0 +1,9 @@
+# Keep local secrets and data out of command-line deployments.
+.env
+.env.*
+.data
+.claude
+coverage
+playwright-report
+test-results
+prompts
