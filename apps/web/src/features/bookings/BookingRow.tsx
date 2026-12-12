@@ -1,0 +1,84 @@
+import type { MyBookingDto } from '@ebs/shared';
+import { useState } from 'react';
+import { Link } from 'react-router';
+import { Button } from '../../components/ui/Button';
+import { Dialog } from '../../components/ui/Dialog';
+import { FormError } from '../../components/ui/States';
+import { cx } from '../../lib/cx';
+import { formatDateTime, formatPrice } from '../../lib/format';
+import { Poster } from '../events/Poster';
+import { useCancelBooking } from './queries';
+
+/** One booking drawn as a ticket stub. */
+export function BookingRow({ booking, onView }: { booking: MyBookingDto; onView: () => void }) {
+  const [confirming, setConfirming] = useState(false);
+  const cancel = useCancelBooking();
+  const { event } = booking;
+  const cancelled = booking.status === 'cancelled';
+
+  return (
+    <li className="bg-surface border-line flex overflow-hidden rounded-2xl border">
+      <div className={cx('hidden w-28 shrink-0 sm:block', cancelled && 'opacity-40 grayscale')}>
+        <Poster code={event.code} category={event.category} imageUrl={event.imageUrl} />
+      </div>
+      <div className="min-w-0 flex-1 p-4">
+        <p className="text-accent text-xs font-medium">{formatDateTime(event.startsAt)}</p>
+        <h3 className="mt-1 text-lg">
+          <Link to={`/events/${event.id}`} className="hover:underline">
+            {event.name}
+          </Link>
+        </h3>
+        <p className="text-ink-muted text-sm">{event.venue}</p>
+        <span
+          className={cx(
+            'mt-3 inline-block rounded-full px-2.5 py-0.5 text-xs font-medium',
+            cancelled ? 'bg-danger/10 text-danger' : 'bg-success/10 text-success',
+          )}
+        >
+          {cancelled ? 'Cancelled' : 'Confirmed'}
+        </span>
+      </div>
+      <div className="border-champagne/50 flex w-36 shrink-0 flex-col items-end justify-between gap-3 border-l border-dashed p-4">
+        <div className="text-right">
+          <p className="tabular font-semibold">{formatPrice(booking.totalPrice)}</p>
+          <p className="text-ink-muted text-xs">
+            {booking.tickets} {booking.tickets === 1 ? 'ticket' : 'tickets'}
+          </p>
+        </div>
+        <div className="flex flex-col items-end gap-1">
+          <Button size="sm" variant="secondary" onClick={onView}>
+            View ticket
+          </Button>
+          {booking.cancellable && (
+            <Button size="sm" variant="ghost" onClick={() => setConfirming(true)}>
+              Cancel booking
+            </Button>
+          )}
+        </div>
+      </div>
+
+      <Dialog
+        open={confirming}
+        onClose={() => setConfirming(false)}
+        title="Cancel this booking?"
+        description={`${booking.tickets} × ${event.name}. The seats go back on sale.`}
+      >
+        <div className="space-y-3">
+          <FormError message={cancel.error?.message} />
+          <div className="flex justify-end gap-3">
+            <Button variant="secondary" onClick={() => setConfirming(false)}>
+              Keep it
+            </Button>
+            <Button
+              variant="danger"
+              disabled={cancel.isPending}
+              onClick={() => cancel.mutate(booking.id, { onSuccess: () => setConfirming(false) })}
+            >
+              Yes, cancel it
+            </Button>
+          </div>
+        </div>
+      </Dialog>
+    </li>
+  );
+}
