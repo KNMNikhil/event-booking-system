@@ -28,7 +28,14 @@ export function Layout() {
           <Link to="/">
             <Logo className="text-2xl" />
           </Link>
-          <nav aria-label="Main" className="order-3 flex gap-1 md:order-none">
+          {/* On phones the tabs take their own row; a lone tab is not worth one. */}
+          <nav
+            aria-label="Main"
+            className={cx(
+              'order-3 w-full gap-1 md:order-none md:flex md:w-auto',
+              items.length > 1 ? 'flex' : 'hidden',
+            )}
+          >
             {items.map((item) => (
               <NavLink
                 key={item.to}
