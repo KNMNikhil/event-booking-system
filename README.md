@@ -1,8 +1,8 @@
-# Marquee: event ticket booking
+# Proscenium: theatre and live event tickets
 
-A full-stack ticket booking system built for Incubyte's TDD Kata. People browse upcoming theatre,
-concert, conference, sports and comedy events, book tickets and cancel them. Admins manage events
-and seats.
+A full-stack ticket booking system built for Incubyte's TDD Kata. Visitors browse upcoming theatre,
+concert, conference, sports and comedy events; signed-in users book and cancel tickets; admins
+manage events and seats.
 
 **Live demo:** _added after the first deployment_
 
@@ -10,39 +10,45 @@ and seats.
 | ------------ | ------------------ | ---------------- |
 | User         | `demo@example.com` | `Demo-user-2026` |
 
-The sign-in page has a **Use demo account** button. Admin credentials for the live site are shared
-with the submission; local development uses the values in [.env.example](.env.example).
+**Use demo account** in the sign-in window fills these in. Admin credentials for the live site are
+shared with the submission; local development uses the values in [.env.example](.env.example).
 
 ## Screenshots
 
-| Discover                                           | Events and filters                                |
-| -------------------------------------------------- | ------------------------------------------------- |
-| ![Discover page](docs/screenshots/02-discover.png) | ![Event grid](docs/screenshots/03-event-grid.png) |
+| Home, light                                                   | Home, dark                                                        |
+| ------------------------------------------------------------- | ----------------------------------------------------------------- |
+| ![Home page in the light theme](docs/screenshots/01-home.png) | ![Home page in the dark theme](docs/screenshots/04-home-dark.png) |
 
-| Event detail                                          | Booking                                                 |
-| ----------------------------------------------------- | ------------------------------------------------------- |
-| ![Event detail](docs/screenshots/04-event-detail.png) | ![Booking dialog](docs/screenshots/05-book-tickets.png) |
+| Filters and events                                                     | Event detail                                          |
+| ---------------------------------------------------------------------- | ----------------------------------------------------- |
+| ![Filters and event cards](docs/screenshots/02-filters-and-events.png) | ![Event detail](docs/screenshots/06-event-detail.png) |
 
-| E-ticket                                      | My bookings                                         |
-| --------------------------------------------- | --------------------------------------------------- |
-| ![E-ticket](docs/screenshots/06-e-ticket.png) | ![My bookings](docs/screenshots/07-my-bookings.png) |
+| Sign up                                            | Log in, dark                                                            |
+| -------------------------------------------------- | ----------------------------------------------------------------------- |
+| ![Sign-up window](docs/screenshots/03-sign-up.png) | ![Log-in window in the dark theme](docs/screenshots/05-log-in-dark.png) |
 
-| Admin console                                   | Add an event                                               |
-| ----------------------------------------------- | ---------------------------------------------------------- |
-| ![Admin console](docs/screenshots/09-admin.png) | ![Add event form](docs/screenshots/10-admin-add-event.png) |
+| Booking                                                 | E-ticket                                      |
+| ------------------------------------------------------- | --------------------------------------------- |
+| ![Booking dialog](docs/screenshots/07-book-tickets.png) | ![E-ticket](docs/screenshots/08-e-ticket.png) |
+
+| My bookings                                         | Admin console                                   |
+| --------------------------------------------------- | ----------------------------------------------- |
+| ![My bookings](docs/screenshots/09-my-bookings.png) | ![Admin console](docs/screenshots/11-admin.png) |
 
 <details>
-<summary>Sign-in and phone layout</summary>
+<summary>Phone layout and the add-event form</summary>
 
-![Sign in](docs/screenshots/01-sign-in.png)
+<img src="docs/screenshots/10-mobile.png" alt="Home page on a phone" width="300">
 
-<img src="docs/screenshots/08-mobile-discover.png" alt="Discover page on a phone" width="300">
+![Add event form](docs/screenshots/12-admin-add-event.png)
 </details>
 
 ## Features
 
-- Register and sign in with JWT authentication; user and admin roles.
-- Upcoming events with search by name and filters for venue, category, date range and price.
+- Browse without an account; register and sign in from a window over the page (JWT, user and admin roles).
+- Upcoming events with search by name; filters for venue, category, date range and price, with
+  date shortcuts, sorting and a "hide sold out" option.
+- Light and dark black-and-white themes.
 - Book a chosen number of tickets. The button is disabled for sold-out and started events.
 - My Bookings with upcoming, past and cancelled tabs, cancellation and a printable e-ticket.
 - Admin console to add, edit and delete events and to add seats.
@@ -93,7 +99,9 @@ process at a time, so stop the API before seeding it.
 
 ## API
 
-All `/api/events` and `/api/bookings` routes need `Authorization: Bearer <token>`.
+All `/api/events` and `/api/bookings` routes need `Authorization: Bearer <token>`. Visitors who are
+not signed in use two read-only routes under `/api/public/events`, so the protected routes stay as
+the assessment specifies them.
 
 | Method | Path                        | Who    | Purpose                                                                            |
 | ------ | --------------------------- | ------ | ---------------------------------------------------------------------------------- |
@@ -174,6 +182,7 @@ tests, the concurrency check and the later visual changes were written after the
   Short-lived tokens with `httpOnly` refresh cookies would be the next step.
 - Tickets are general admission. A theatre seat map is the next feature.
 - No payments, idempotency keys, waitlist or generated API documentation.
+- Photographs are hot-linked from [Unsplash](https://unsplash.com/license).
 - Events, venues and tickets are invented; the ticket barcode and QR code are not scanned anywhere.
 
 ## My AI Usage

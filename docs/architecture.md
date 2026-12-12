@@ -19,6 +19,9 @@ One Vercel project serves both, so the browser talks to a single origin and need
 `createApp({ db, clock, config })` receives its dependencies, so tests run the real app against a
 real database with a controllable clock.
 
+Visitors read events through `/api/public/events`, a separate read-only router over the same
+service that always behaves as a normal user. The protected routes are unchanged.
+
 ## Data model
 
 ```mermaid
