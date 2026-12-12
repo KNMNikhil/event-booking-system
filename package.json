@@ -16,12 +16,14 @@
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "typecheck": "npm run typecheck --workspaces --if-present",
+    "typecheck": "tsc -p tsconfig.json && npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "test:coverage": "npm run test:coverage --workspaces --if-present",
     "db:migrate": "npm run db:migrate -w apps/api",
     "db:seed": "npm run db:seed -w apps/api --",
-    "prepare": "husky || true"
+    "prepare": "husky || true",
+    "test:e2e": "playwright test --project=journeys",
+    "screenshots": "playwright test --project=screenshots"
   },
   "lint-staged": {
     "*.{ts,tsx,js}": [
@@ -33,9 +35,11 @@
     ]
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
     "@eslint/js": "^9.39.5",
+    "@playwright/test": "^1.66.0",
     "@types/node": "^24.19.5",
     "concurrently": "^10.1.0",
     "eslint": "^9.39.5",
