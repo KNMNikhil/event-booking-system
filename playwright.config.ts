@@ -31,7 +31,11 @@ export default defineConfig({
     locale: 'en-IN',
   },
   projects: [
-    { name: 'journeys', testMatch: /journeys|accessibility/, use: devices['Desktop Chrome'] },
+    {
+      name: 'journeys',
+      testMatch: /journeys|accessibility|security/,
+      use: devices['Desktop Chrome'],
+    },
     { name: 'screenshots', testMatch: /screenshots/, use: devices['Desktop Chrome'] },
   ],
   webServer: [
