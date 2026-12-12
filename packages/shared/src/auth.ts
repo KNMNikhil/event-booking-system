@@ -1,0 +1,31 @@
+import { z } from 'zod';
+import type { UserRole } from './enums';
+
+const email = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .pipe(z.email('Enter a valid email address.').max(254));
+
+export const registerSchema = z.strictObject({
+  name: z.string().trim().min(1, 'Enter your name.').max(100, 'That name is too long.'),
+  email,
+  password: z
+    .string()
+    .min(8, 'Use at least 8 characters.')
+    // bcrypt ignores everything after 72 bytes, so longer passwords are refused.
+    .refine((value) => new TextEncoder().encode(value).length <= 72, 'That password is too long.'),
+});
+export type RegisterInput = z.infer<typeof registerSchema>;
+
+export interface UserDto {
+  id: string;
+  name: string;
+  email: string;
+  role: UserRole;
+}
+
+export interface AuthResponse {
+  token: string;
+  user: UserDto;
+}
