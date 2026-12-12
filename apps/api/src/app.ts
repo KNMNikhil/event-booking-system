@@ -40,7 +40,7 @@ export function createApp({ db, clock, config }: AppDependencies): Express {
   const signedIn = authenticate(tokens, users);
   const eventRepository = createEventRepository(db);
   const events = createEventService(eventRepository, clock);
-  const bookings = createBookingService(createBookingRepository(db), clock);
+  const bookings = createBookingService(createBookingRepository(db), eventRepository, clock);
 
   const app = express();
   // Behind Vercel's proxy the client IP is in X-Forwarded-For; the rate limiter needs it.

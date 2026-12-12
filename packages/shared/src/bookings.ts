@@ -2,7 +2,11 @@ import { z } from 'zod';
 import type { BookingStatus } from './enums';
 
 export const bookTicketsSchema = z.strictObject({
-  tickets: z.number(),
+  tickets: z
+    .number('Choose how many tickets to book.')
+    .int('Tickets must be a whole number.')
+    .min(1, 'Book at least one ticket.')
+    .max(1_000_000, 'That is more tickets than any event has.'),
 });
 
 export interface BookingDto {

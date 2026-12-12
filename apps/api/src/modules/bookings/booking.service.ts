@@ -1,14 +1,32 @@
 import type { BookingDto } from '@ebs/shared';
 import type { Clock } from '../../shared/clock';
+import { ConflictError } from '../../shared/errors';
+import type { EventRepository } from '../events/event.repository';
 import { eventNotFound } from '../events/event.service';
 import { toBookingDto } from './booking.mapper';
 import type { BookingRepository } from './booking.repository';
 
-export function createBookingService(bookings: BookingRepository, clock: Clock) {
+export function createBookingService(
+  bookings: BookingRepository,
+  events: EventRepository,
+  clock: Clock,
+) {
+  /** Explains why a reservation matched no row, so the caller gets a precise message. */
+  const reservationFailure = async (eventId: string) => {
+    const event = await events.findById(eventId);
+    if (!event) return eventNotFound();
+    const left = event.seatsAvailable;
+    const message =
+      left === 0
+        ? 'This event is sold out.'
+        : `Only ${left} ${left === 1 ? 'seat' : 'seats'} left for this event.`;
+    return new ConflictError(message, 'INSUFFICIENT_SEATS');
+  };
+
   return {
     async book(userId: string, eventId: string, tickets: number): Promise<BookingDto> {
       const booking = await bookings.reserve({ userId, eventId, tickets, now: clock.now() });
-      if (!booking) throw eventNotFound();
+      if (!booking) throw await reservationFailure(eventId);
       return toBookingDto(booking);
     },
   };
