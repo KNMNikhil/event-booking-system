@@ -13,7 +13,7 @@ import { createBookingRepository } from './modules/bookings/booking.repository';
 import { bookingRoutes } from './modules/bookings/booking.routes';
 import { createBookingService } from './modules/bookings/booking.service';
 import { createEventRepository } from './modules/events/event.repository';
-import { eventRoutes } from './modules/events/event.routes';
+import { eventRoutes, publicEventRoutes } from './modules/events/event.routes';
 import { createEventService } from './modules/events/event.service';
 import { healthRoutes } from './modules/health.routes';
 import type { Clock } from './shared/clock';
@@ -51,6 +51,7 @@ export function createApp({ db, clock, config }: AppDependencies): Express {
 
   app.use('/api/health', healthRoutes(db));
   app.use('/api/auth', authRoutes(auth, config.authRateLimit));
+  app.use('/api/public/events', publicEventRoutes(events));
   app.use('/api/events', eventRoutes(events, signedIn));
   app.use('/api', bookingRoutes(bookings, signedIn));
 
