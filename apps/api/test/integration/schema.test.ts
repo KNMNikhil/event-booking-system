@@ -1,12 +1,17 @@
 import { sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { createPgliteDb } from '../../src/db/client';
+import { createPgliteDb, type DbHandle } from '../../src/db/client';
+
+const firstId = (result: unknown) => (result as { rows: { id: string }[] }).rows[0]!.id;
 
 /** The database is the last line of defence for the business rules, so test it directly. */
 describe('database schema', () => {
-  const handle = createPgliteDb();
+  let handle: DbHandle;
 
-  beforeAll(() => handle.migrate());
+  beforeAll(async () => {
+    handle = await createPgliteDb();
+    await handle.migrate();
+  });
   afterAll(() => handle.close());
 
   const insertEvent = (code: string, seats = 10) =>
@@ -25,15 +30,15 @@ describe('database schema', () => {
   });
 
   it('rejects a booking whose total is not unit price times tickets', async () => {
-    const user = await handle.db.execute<{ id: string }>(sql`
+    const user = await handle.db.execute(sql`
       insert into users (name, email, password_hash) values ('A', 'a@example.com', 'x') returning id`);
-    const event = await insertEvent('HAM-3');
-    const eventId = (event.rows[0] as { id: string }).id;
+    const userId = firstId(user);
+    const eventId = firstId(await insertEvent('HAM-3'));
 
     await expect(
       handle.db.execute(sql`
         insert into bookings (user_id, event_id, tickets, unit_price_paise, total_price_paise)
-        values (${user.rows[0]!.id}, ${eventId}, 2, 50000, 1)`),
+        values (${userId}, ${eventId}, 2, 50000, 1)`),
     ).rejects.toThrow();
   });
 });
