@@ -23,7 +23,10 @@
     "db:seed": "npm run db:seed -w apps/api --",
     "prepare": "husky || true",
     "test:e2e": "playwright test --project=journeys",
-    "screenshots": "playwright test --project=screenshots"
+    "screenshots": "playwright test --project=screenshots",
+    "test:report": "node scripts/test-report.js",
+    "smoke": "node scripts/smoke.js",
+    "export:prompts": "node scripts/export-prompts.js"
   },
   "lint-staged": {
     "*.{ts,tsx,js}": [

@@ -36,9 +36,13 @@ jobs:
       - run: npm run typecheck
       - run: npm run test:coverage
       - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: coverage
-          path: apps/*/coverage
+          name: test-results
+          path: |
+            apps/*/coverage
+            playwright-report
           if-no-files-found: ignore
