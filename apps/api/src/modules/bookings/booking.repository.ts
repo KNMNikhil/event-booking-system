@@ -1,4 +1,4 @@
-import { and, eq, gte, sql } from 'drizzle-orm';
+import { and, eq, gt, gte, sql } from 'drizzle-orm';
 import type { Database } from '../../db/client';
 import { bookings, events } from '../../db/schema';
 
@@ -23,7 +23,13 @@ export const createBookingRepository = (db: Database): BookingRepository => ({
         .update(events)
         .set({ seatsAvailable: sql`${events.seatsAvailable} - ${tickets}`, updatedAt: now })
         // The check and the decrement are one statement, so seats can never be oversold.
-        .where(and(eq(events.id, eventId), gte(events.seatsAvailable, tickets)))
+        .where(
+          and(
+            eq(events.id, eventId),
+            gte(events.seatsAvailable, tickets),
+            gt(events.startsAt, now),
+          ),
+        )
         .returning({ pricePaise: events.ticketPricePaise });
       if (!event) return null;
 

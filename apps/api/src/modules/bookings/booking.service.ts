@@ -6,6 +6,9 @@ import { eventNotFound } from '../events/event.service';
 import { toBookingDto } from './booking.mapper';
 import type { BookingRepository } from './booking.repository';
 
+const eventStarted = () =>
+  new ConflictError('This event has already started.', 'EVENT_ALREADY_STARTED');
+
 export function createBookingService(
   bookings: BookingRepository,
   events: EventRepository,
@@ -15,6 +18,7 @@ export function createBookingService(
   const reservationFailure = async (eventId: string) => {
     const event = await events.findById(eventId);
     if (!event) return eventNotFound();
+    if (event.startsAt <= clock.now()) return eventStarted();
     const left = event.seatsAvailable;
     const message =
       left === 0
