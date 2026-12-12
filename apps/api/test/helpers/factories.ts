@@ -1,5 +1,5 @@
 import { createTokenService } from '../../src/modules/auth/token';
-import type { EventCategory, UserRole } from '@ebs/shared';
+import type { BookingStatus, EventCategory, UserRole } from '@ebs/shared';
 import { schema } from '../../src/db/client';
 import type { TestContext } from './testApp';
 
@@ -57,4 +57,23 @@ export async function createEvent(
     })
     .returning();
   return event!;
+}
+
+/** Inserts a booking directly. It does not change the event's seat count. */
+export async function createBooking(
+  ctx: TestContext,
+  booking: { userId: string; eventId: string; tickets?: number; status?: BookingStatus },
+) {
+  const tickets = booking.tickets ?? 1;
+  const [created] = await ctx.db
+    .insert(schema.bookings)
+    .values({
+      ...booking,
+      tickets,
+      unitPricePaise: 50_000,
+      totalPricePaise: 50_000 * tickets,
+      bookedAt: ctx.clock.now(),
+    })
+    .returning();
+  return created!;
 }
