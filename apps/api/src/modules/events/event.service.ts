@@ -1,9 +1,16 @@
-import type { CreateEventInput, EventDto, Page, PageQuery } from '@ebs/shared';
+import type {
+  CreateEventInput,
+  EventDto,
+  Page,
+  PageQuery,
+  SearchQuery,
+  UserRole,
+} from '@ebs/shared';
 import type { Clock } from '../../shared/clock';
-import { ConflictError, NotFoundError, ValidationError } from '../../shared/errors';
+import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../../shared/errors';
 import { toPaise } from '../../shared/money';
 import { toEventDto } from './event.mapper';
-import type { EventRepository } from './event.repository';
+import type { EventFilters, EventRepository } from './event.repository';
 
 const codeTaken = (code: string) =>
   new ConflictError(`An event with code ${code} already exists.`, 'EVENT_CODE_TAKEN');
@@ -18,11 +25,33 @@ export function createEventService(events: EventRepository, clock: Clock) {
     }
   };
 
+  const list = async (filters: EventFilters, { page, limit }: PageQuery) => {
+    const { rows, total } = await events.list(filters, { limit, offset: (page - 1) * limit });
+    return { data: rows.map(toEventDto), meta: { page, limit, total } };
+  };
+
   return {
-    async listUpcoming({ page, limit }: PageQuery): Promise<Page<EventDto>> {
-      const offset = (page - 1) * limit;
-      const { rows, total } = await events.listUpcoming(clock.now(), { limit, offset });
-      return { data: rows.map(toEventDto), meta: { page, limit, total } };
+    listUpcoming: (query: PageQuery): Promise<Page<EventDto>> =>
+      list({ startsAfter: clock.now() }, query),
+
+    search(query: SearchQuery, role: UserRole): Promise<Page<EventDto>> {
+      const includePast = query.includePast === 'true';
+      if (includePast && role !== 'admin') throw new ForbiddenError();
+
+      const { minPrice, maxPrice, name, venue, category, from, to } = query;
+      return list(
+        {
+          startsAfter: includePast ? undefined : clock.now(),
+          name,
+          venue,
+          category,
+          from,
+          to,
+          minPricePaise: minPrice === undefined ? undefined : toPaise(minPrice),
+          maxPricePaise: maxPrice === undefined ? undefined : toPaise(maxPrice),
+        },
+        query,
+      );
     },
 
     async getById(id: string): Promise<EventDto> {

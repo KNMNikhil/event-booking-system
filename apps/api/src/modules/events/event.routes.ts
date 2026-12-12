@@ -1,6 +1,6 @@
-import { createEventSchema, pageSchema } from '@ebs/shared';
+import { createEventSchema, pageSchema, searchSchema } from '@ebs/shared';
 import { Router, type RequestHandler } from 'express';
-import { requireRole } from '../../middleware/authenticate';
+import { authOf, requireRole } from '../../middleware/authenticate';
 import { parseId, parseInput } from '../../shared/validation';
 import type { EventService } from './event.service';
 
@@ -11,6 +11,11 @@ export function eventRoutes(events: EventService, signedIn: RequestHandler): Rou
 
   router.get('/', signedIn, async (req, res) => {
     res.json(await events.listUpcoming(parseInput(pageSchema, req.query)));
+  });
+
+  // Registered before `/:id`, otherwise "search" would be read as an event id.
+  router.get('/search', signedIn, async (req, res) => {
+    res.json(await events.search(parseInput(searchSchema, req.query), authOf(res).role));
   });
 
   router.get('/:id', signedIn, async (req, res) => {

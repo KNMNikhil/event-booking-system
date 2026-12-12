@@ -44,6 +44,39 @@ export const pageSchema = z.object({
 });
 export type PageQuery = z.infer<typeof pageSchema>;
 
+/** Empty query parameters (`?name=`) mean "no filter". */
+const optional = <T extends z.ZodType>(schema: T) =>
+  z.preprocess((value) => (value === '' ? undefined : value), schema.optional());
+
+/** A date-only value covers the whole (UTC) day, so both ends of a range are inclusive. */
+const rangeEnd = (timeOfDay: string) =>
+  z
+    .union([z.iso.date(), z.iso.datetime({ offset: true })], 'Use a date such as 2027-03-31.')
+    .transform((value) => new Date(value.length === 10 ? `${value}T${timeOfDay}Z` : value));
+
+const priceBound = z.coerce.number().min(0, 'Prices cannot be negative.');
+
+export const searchSchema = pageSchema
+  .extend({
+    name: optional(z.string().trim().max(150)),
+    venue: optional(z.string().trim().max(150)),
+    category: optional(eventCategorySchema),
+    from: optional(rangeEnd('00:00:00.000')),
+    to: optional(rangeEnd('23:59:59.999')),
+    minPrice: optional(priceBound),
+    maxPrice: optional(priceBound),
+    includePast: optional(z.enum(['true', 'false'])),
+  })
+  .refine((q) => !q.from || !q.to || q.from <= q.to, {
+    path: ['to'],
+    message: 'The end date is before the start date.',
+  })
+  .refine((q) => q.minPrice === undefined || q.maxPrice === undefined || q.minPrice <= q.maxPrice, {
+    path: ['maxPrice'],
+    message: 'The maximum price is below the minimum price.',
+  });
+export type SearchQuery = z.infer<typeof searchSchema>;
+
 export interface Page<T> {
   data: T[];
   meta: { page: number; limit: number; total: number };
