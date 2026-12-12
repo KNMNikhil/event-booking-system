@@ -1,4 +1,10 @@
-import { createEventSchema, pageSchema, searchSchema, updateEventSchema } from '@ebs/shared';
+import {
+  createEventSchema,
+  pageSchema,
+  searchSchema,
+  updateEventSchema,
+  addSeatsSchema,
+} from '@ebs/shared';
 import { Router, type RequestHandler } from 'express';
 import { authOf, requireRole } from '../../middleware/authenticate';
 import { parseId, parseInput } from '../../shared/validation';
@@ -34,6 +40,11 @@ export function eventRoutes(events: EventService, signedIn: RequestHandler): Rou
   router.delete('/:id', ...adminOnly, async (req, res) => {
     await events.remove(parseId(req.params.id));
     res.status(204).end();
+  });
+
+  router.post('/:id/add-seats', ...adminOnly, async (req, res) => {
+    const id = parseId(req.params.id);
+    res.json(await events.addSeats(id, parseInput(addSeatsSchema, req.body).seats));
   });
 
   return router;

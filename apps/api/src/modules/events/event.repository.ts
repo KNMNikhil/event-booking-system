@@ -1,4 +1,4 @@
-import { and, asc, count, eq, gt, gte, ilike, lte, type SQL } from 'drizzle-orm';
+import { and, asc, count, eq, gt, gte, ilike, lte, type SQL, sql } from 'drizzle-orm';
 import type { Database } from '../../db/client';
 import { isUniqueViolation } from '../../db/errors';
 import { bookings, events } from '../../db/schema';
@@ -41,6 +41,7 @@ export interface EventRepository {
   update(id: string, changes: Partial<NewEvent>): Promise<EventRecord | 'code-taken' | null>;
   /** Refuses to delete an upcoming event that still has confirmed bookings. */
   remove(id: string, now: Date): Promise<'deleted' | 'not-found' | 'has-bookings'>;
+  addSeats(id: string, seats: number, now: Date): Promise<EventRecord | null>;
   findById(id: string): Promise<EventRecord | null>;
   /** Matching events, soonest first, with the total number of matches. */
   list(
@@ -80,6 +81,15 @@ export const createEventRepository = (db: Database): EventRepository => ({
       await tx.delete(events).where(eq(events.id, id));
       return 'deleted';
     });
+  },
+  async addSeats(id, seats, now) {
+    // Incremented in SQL, so a booking made at the same moment is not overwritten.
+    const [updated] = await db
+      .update(events)
+      .set({ seatsAvailable: sql`${events.seatsAvailable} + ${seats}`, updatedAt: now })
+      .where(eq(events.id, id))
+      .returning();
+    return updated ?? null;
   },
   async findById(id) {
     const [event] = await db.select().from(events).where(eq(events.id, id));

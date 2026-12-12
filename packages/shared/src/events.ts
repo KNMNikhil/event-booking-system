@@ -52,6 +52,14 @@ export const updateEventSchema = createEventSchema
   .refine((changes) => Object.keys(changes).length > 0, 'Send at least one field to change.');
 export type UpdateEventInput = z.infer<typeof updateEventSchema>;
 
+export const addSeatsSchema = z.strictObject({
+  seats: z
+    .number('Enter the number of seats to add.')
+    .int('Seats must be a whole number.')
+    .min(1, 'Add at least one seat.')
+    .max(MAX_SEATS, 'That is too many seats.'),
+});
+
 /** Empty query parameters (`?name=`) mean "no filter". */
 const optional = <T extends z.ZodType>(schema: T) =>
   z.preprocess((value) => (value === '' ? undefined : value), schema.optional());

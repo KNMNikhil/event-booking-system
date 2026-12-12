@@ -84,6 +84,12 @@ export function createEventService(events: EventRepository, clock: Clock) {
       }
     },
 
+    async addSeats(id: string, seats: number): Promise<EventDto> {
+      const event = await events.addSeats(id, seats, clock.now());
+      if (!event) throw eventNotFound();
+      return toEventDto(event);
+    },
+
     async create({ ticketPrice, ...input }: CreateEventInput): Promise<EventDto> {
       assertInFuture(input.startsAt);
       const event = await events.create({ ...input, ticketPricePaise: toPaise(ticketPrice) });
