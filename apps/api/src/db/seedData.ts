@@ -1,16 +1,202 @@
+import type { EventCategory, UserRole } from '@ebs/shared';
+import { createPasswordHasher } from '../modules/auth/password';
 import type { Clock } from '../shared/clock';
+import { toPaise } from '../shared/money';
 import type { Database } from './client';
+import { events, users } from './schema';
 
 export interface SeedAccounts {
   admin: { email: string; password: string };
   user: { email: string; password: string };
 }
 
+/** [code, name, category, venue, days from now, hour (UTC), price in rupees, seats, description] */
+type SeedEvent = [string, string, EventCategory, string, number, number, number, number, string];
+
+// Every title and venue here is invented for the demo.
+const SEED_EVENTS: SeedEvent[] = [
+  [
+    'THE-101',
+    'The Lantern Keeper',
+    'theatre',
+    'Marigold Playhouse, Hyderabad',
+    3,
+    13,
+    450,
+    80,
+    'A lighthouse keeper receives letters from a ship that sank forty years ago.',
+  ],
+  [
+    'THE-102',
+    'Monsoon in the Courtyard',
+    'theatre',
+    'Indigo Black Box, Chennai',
+    5,
+    14,
+    350,
+    60,
+    'Three generations share one house and a single, very long evening of rain.',
+  ],
+  [
+    'THE-103',
+    'A Quiet Verdict',
+    'theatre',
+    'Marigold Playhouse, Hyderabad',
+    9,
+    13,
+    600,
+    4,
+    'A courtroom drama in which the juror, not the accused, is slowly put on trial.',
+  ],
+  [
+    'THE-104',
+    'The Paper Emperor',
+    'theatre',
+    'Sable Arts Centre, Bengaluru',
+    14,
+    12,
+    750,
+    140,
+    'A clerk forges one decree and accidentally runs an empire.',
+  ],
+  [
+    'THE-105',
+    'Two Chairs, One Window',
+    'theatre',
+    'Indigo Black Box, Chennai',
+    21,
+    14,
+    300,
+    0,
+    'A two-hander about old friends who disagree on how they met.',
+  ],
+  [
+    'THE-106',
+    'Salt and Starlight',
+    'theatre',
+    'Sable Arts Centre, Bengaluru',
+    30,
+    13,
+    900,
+    200,
+    'A dance-theatre piece following a salt trader along a vanished coastline.',
+  ],
+  [
+    'CON-201',
+    'Ragas After Dark',
+    'concert',
+    'Amber Amphitheatre, Pune',
+    7,
+    14,
+    1200,
+    350,
+    'An unhurried evening of late-night ragas with sitar, tabla and voice.',
+  ],
+  [
+    'CON-202',
+    'Low Tide Sessions',
+    'concert',
+    'The Cedar Room, Mumbai',
+    18,
+    15,
+    1500,
+    120,
+    'Acoustic sets from four independent songwriters.',
+  ],
+  [
+    'CNF-301',
+    'Product Craft Summit',
+    'conference',
+    'Northlight Convention Hall, Hyderabad',
+    25,
+    4,
+    2500,
+    500,
+    'A day of talks on building software people keep using.',
+  ],
+  [
+    'SPT-401',
+    'City Badminton Finals',
+    'sports',
+    'Riverside Indoor Stadium, Chennai',
+    11,
+    10,
+    250,
+    900,
+    'Singles and doubles finals of the city league.',
+  ],
+  [
+    'SPT-402',
+    'Twilight 10K Run',
+    'sports',
+    'Lakefront Promenade, Hyderabad',
+    16,
+    12,
+    800,
+    1000,
+    'A closed-road evening run around the lake.',
+  ],
+  [
+    'COM-501',
+    'Small Talk, Big Feelings',
+    'comedy',
+    'The Cedar Room, Mumbai',
+    4,
+    15,
+    499,
+    90,
+    'Stand-up about group chats, landlords and saying "no worries" while worrying.',
+  ],
+  [
+    'THE-099',
+    'Opening Night (Archive)',
+    'theatre',
+    'Marigold Playhouse, Hyderabad',
+    -6,
+    13,
+    400,
+    35,
+    "Last week's opening night, kept to show how finished events behave.",
+  ],
+];
+
+/** Adds the demo accounts and events. Safe to run repeatedly. */
 export async function seedDatabase(
-  _db: Database,
-  _accounts: SeedAccounts,
-  _clock: Clock,
-  _bcryptCost: number,
+  db: Database,
+  accounts: SeedAccounts,
+  clock: Clock,
+  bcryptCost: number,
 ): Promise<void> {
-  throw new Error('not implemented');
+  const passwords = createPasswordHasher(bcryptCost);
+  const account = async (name: string, role: UserRole, login: SeedAccounts['admin']) => {
+    const passwordHash = await passwords.hash(login.password);
+    await db
+      .insert(users)
+      .values({ name, email: login.email.toLowerCase(), passwordHash, role })
+      .onConflictDoUpdate({ target: users.email, set: { passwordHash, role } });
+  };
+  await account('Box Office Admin', 'admin', accounts.admin);
+  await account('Demo Guest', 'user', accounts.user);
+
+  const startsAt = (days: number, hour: number) => {
+    const date = clock.now();
+    date.setUTCDate(date.getUTCDate() + days);
+    date.setUTCHours(hour, 30, 0, 0);
+    return date;
+  };
+  await db
+    .insert(events)
+    .values(
+      SEED_EVENTS.map(([code, name, category, venue, days, hour, price, seats, description]) => ({
+        code,
+        name,
+        category,
+        venue,
+        description,
+        startsAt: startsAt(days, hour),
+        ticketPricePaise: toPaise(price),
+        seatsAvailable: seats,
+      })),
+    )
+    .onConflictDoNothing();
 }
