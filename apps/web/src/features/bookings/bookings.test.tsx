@@ -96,7 +96,7 @@ describe('e-ticket', () => {
     const ticket = within(screen.getByRole('dialog'));
 
     expect(ticket.getByText('Admits 2')).toBeInTheDocument();
-    expect(ticket.getByText('MQ-7F3A9C21')).toBeInTheDocument();
+    expect(ticket.getByText('PR-7F3A9C21')).toBeInTheDocument();
     expect(ticket.queryByTitle('Ticket QR code')).not.toBeInTheDocument();
 
     await user.click(ticket.getByRole('button', { name: 'Show QR code' }));
