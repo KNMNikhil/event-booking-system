@@ -1,16 +1,31 @@
 import type { BookingDto, EventDto, Page } from '@ebs/shared';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../lib/api/client';
+import { useAuth } from '../auth/AuthProvider';
 
-export const useEvents = (filterQuery: string) =>
-  useQuery({
-    queryKey: ['events', filterQuery],
-    queryFn: () => api<Page<EventDto>>(filterQuery ? `/events/search?${filterQuery}` : '/events'),
+/** Signed-in users call the protected routes; visitors call the read-only public ones. */
+function eventsPath(signedIn: boolean, filterQuery: string) {
+  if (!signedIn) return filterQuery ? `/public/events?${filterQuery}` : '/public/events';
+  return filterQuery ? `/events/search?${filterQuery}` : '/events';
+}
+
+export function useEvents(filterQuery: string) {
+  const signedIn = !!useAuth().user;
+  return useQuery({
+    queryKey: ['events', filterQuery, signedIn],
+    queryFn: () => api<Page<EventDto>>(eventsPath(signedIn, filterQuery)),
     placeholderData: keepPreviousData,
   });
+}
 
-export const useEvent = (id: string) =>
-  useQuery({ queryKey: ['event', id], queryFn: () => api<EventDto>(`/events/${id}`) });
+export function useEvent(id: string) {
+  const signedIn = !!useAuth().user;
+  return useQuery({
+    queryKey: ['event', id, signedIn],
+    queryFn: () => api<EventDto>(`${signedIn ? '' : '/public'}/events/${id}`),
+    placeholderData: keepPreviousData,
+  });
+}
 
 /** Seat counts change with every booking or cancellation, so everything showing them refetches. */
 export function useRefreshBookingData() {

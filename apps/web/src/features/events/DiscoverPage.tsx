@@ -1,9 +1,10 @@
 import { useSearchParams } from 'react-router';
 import { EmptyState, ErrorState, Skeleton } from '../../components/ui/States';
 import { useDebounced } from '../../lib/useDebounced';
+import { CategoryTiles } from './CategoryTiles';
 import { EventCard } from './EventCard';
 import { FilterBar } from './FilterBar';
-import { toFilterQuery, type FilterKey } from './filters';
+import { arrange, toFilterQuery, type ViewKey } from './filters';
 import { Hero } from './Hero';
 import { useEvents } from './queries';
 
@@ -14,20 +15,23 @@ export function DiscoverPage() {
   const filterQuery = toFilterQuery(params);
   const events = useEvents(useDebounced(filterQuery));
 
-  const setFilter = (key: FilterKey, value: string) =>
+  const setFilters = (changes: Partial<Record<ViewKey, string>>) =>
     setParams(
       (current) => {
         const next = new URLSearchParams(current);
-        if (value) next.set(key, value);
-        else next.delete(key);
+        for (const [key, value] of Object.entries(changes)) {
+          if (value) next.set(key, value);
+          else next.delete(key);
+        }
         return next;
       },
       { replace: true },
     );
 
-  const list = events.data?.data ?? [];
+  const all = events.data?.data ?? [];
+  const list = arrange(all, params);
   // Theatre leads the featured slides, then whatever starts soonest.
-  const featured = [...list]
+  const featured = [...all]
     .sort((a, b) => Number(b.category === 'theatre') - Number(a.category === 'theatre'))
     .slice(0, 5);
 
@@ -35,18 +39,27 @@ export function DiscoverPage() {
     <>
       <h1 className="sr-only">Discover events</h1>
       {!filterQuery && featured.length > 0 && <Hero events={featured} />}
-      <h2 className="mb-4 text-2xl">{filterQuery ? 'Search results' : 'Upcoming events'}</h2>
+      {!filterQuery && <CategoryTiles onPick={(category) => setFilters({ category })} />}
+
+      <div className="mb-4 flex items-baseline justify-between gap-4">
+        <h2 className="text-3xl">{filterQuery ? 'Search results' : 'Upcoming events'}</h2>
+        {events.data && (
+          <p className="text-ink-muted tabular text-sm" role="status">
+            {list.length} {list.length === 1 ? 'event' : 'events'}
+          </p>
+        )}
+      </div>
       <FilterBar
         params={params}
-        onChange={setFilter}
+        venues={[...new Set(all.map((event) => event.venue))].sort()}
+        onChange={setFilters}
         onClear={() => setParams({}, { replace: true })}
-        active={!!filterQuery}
       />
 
       {events.isPending ? (
         <div className={grid} role="status" aria-label="Loading events">
           {Array.from({ length: 4 }, (_, item) => (
-            <Skeleton key={item} className="aspect-[3/5]" />
+            <Skeleton key={item} className="aspect-[3/4]" />
           ))}
         </div>
       ) : events.isError ? (

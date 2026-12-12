@@ -29,7 +29,7 @@ export function SearchBox() {
   }, [text, applied, pathname, params, navigate]);
 
   return (
-    <label className="border-line bg-canvas focus-within:border-accent mx-auto flex h-10 max-w-md items-center gap-2 rounded-full border px-4">
+    <label className="border-line bg-canvas focus-within:border-ink mx-auto flex h-10 max-w-md items-center gap-2 rounded-full border px-4">
       <Search className="text-ink-muted size-4" aria-hidden />
       <input
         type="search"

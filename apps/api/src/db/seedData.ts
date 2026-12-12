@@ -160,6 +160,23 @@ const SEED_EVENTS: SeedEvent[] = [
   ],
 ];
 
+/** Black-and-white friendly stock photography from Unsplash, one picture per demo event. */
+const PHOTOS: Record<string, string> = {
+  'THE-101': '1503095396549-807759245b35',
+  'THE-102': '1558970439-add78fc68990',
+  'THE-103': '1762786113000-fa587fd3d69c',
+  'THE-104': '1514306191717-452ec28c7814',
+  'THE-105': '1788018436092-ac60bbc102a5',
+  'THE-106': '1579539760267-b2e78d9d735e',
+  'THE-099': '1759851358346-23ae8c50d31c',
+  'CON-201': '1759502418465-62fb7c781e73',
+  'CON-202': '1493225457124-a3eb161ffa5f',
+  'CNF-301': '1540575467063-178a50c2df87',
+  'SPT-401': '1626224583764-f87db24ac4ea',
+  'SPT-402': '1777788613992-5f2655a97e72',
+  'COM-501': '1580188928585-0ef5c1a5c4dd',
+};
+
 /** Adds the demo accounts and events. Safe to run repeatedly. */
 export async function seedDatabase(
   db: Database,
@@ -196,6 +213,7 @@ export async function seedDatabase(
         startsAt: startsAt(days, hour),
         ticketPricePaise: toPaise(price),
         seatsAvailable: seats,
+        imageUrl: PHOTOS[code] && `https://images.unsplash.com/photo-${PHOTOS[code]}`,
       })),
     )
     .onConflictDoNothing();

@@ -21,7 +21,7 @@ export function BookDialog({ event, onClose }: { event: EventDto; onClose: () =>
     return (
       <Dialog open onClose={onClose} title="Your seats are booked">
         <div className="text-center">
-          <span className="bg-success/10 text-success mx-auto flex size-12 items-center justify-center rounded-full">
+          <span className="bg-ink text-on-ink mx-auto flex size-12 items-center justify-center rounded-full">
             <Check className="size-6" aria-hidden />
           </span>
           <p className="text-ink-muted mt-3 text-sm">
@@ -30,7 +30,7 @@ export function BookDialog({ event, onClose }: { event: EventDto; onClose: () =>
           <Link
             to={`/bookings?ticket=${book.data.id}`}
             onClick={onClose}
-            className="bg-ink mt-5 inline-flex h-11 items-center rounded-full px-6 text-sm font-medium text-white"
+            className="bg-ink text-on-ink mt-5 inline-flex h-11 items-center rounded-full px-6 text-sm font-medium"
           >
             View ticket
           </Link>
@@ -82,7 +82,7 @@ export function BookDialog({ event, onClose }: { event: EventDto; onClose: () =>
         </div>
       </div>
 
-      <div className="border-champagne/50 my-5 flex items-baseline justify-between border-t border-dashed pt-4">
+      <div className="border-line my-5 flex items-baseline justify-between border-t border-dashed pt-4">
         <span className="text-ink-muted text-sm">Total</span>
         <span data-testid="total-price" className="font-display tabular text-2xl">
           {formatPrice((Math.round(event.ticketPrice * 100) * tickets) / 100)}

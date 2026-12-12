@@ -14,6 +14,8 @@ import { sessionStore } from '../../lib/api/session';
 
 interface Auth {
   user: UserDto | null;
+  /** True after the user chose to sign out, as opposed to never signing in or expiring. */
+  signedOutByChoice: boolean;
   signIn: (session: AuthResponse) => void;
   signOut: () => void;
 }
@@ -24,24 +26,35 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   const [user, setUser] = useState(() => sessionStore.load()?.user ?? null);
 
+  const [signedOutByChoice, setSignedOutByChoice] = useState(false);
+
   const signIn = useCallback((session: AuthResponse) => {
     sessionStore.save(session);
+    setSignedOutByChoice(false);
     setUser(session.user);
   }, []);
 
-  const signOut = useCallback(() => {
+  const endSession = useCallback(() => {
     sessionStore.clear();
     // Cached data belongs to the previous user.
     queryClient.clear();
     setUser(null);
   }, [queryClient]);
 
-  useEffect(() => {
-    window.addEventListener(UNAUTHORIZED_EVENT, signOut);
-    return () => window.removeEventListener(UNAUTHORIZED_EVENT, signOut);
-  }, [signOut]);
+  const signOut = useCallback(() => {
+    setSignedOutByChoice(true);
+    endSession();
+  }, [endSession]);
 
-  const value = useMemo(() => ({ user, signIn, signOut }), [user, signIn, signOut]);
+  useEffect(() => {
+    window.addEventListener(UNAUTHORIZED_EVENT, endSession);
+    return () => window.removeEventListener(UNAUTHORIZED_EVENT, endSession);
+  }, [endSession]);
+
+  const value = useMemo(
+    () => ({ user, signedOutByChoice, signIn, signOut }),
+    [user, signedOutByChoice, signIn, signOut],
+  );
   return <AuthContext value={value}>{children}</AuthContext>;
 }
 

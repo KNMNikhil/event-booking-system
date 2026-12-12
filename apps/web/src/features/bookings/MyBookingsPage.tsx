@@ -26,8 +26,9 @@ export function MyBookingsPage() {
   const shown = bookings.find((booking) => booking.id === params.get('ticket'));
 
   return (
-    <div className="mx-auto max-w-3xl">
-      <h1 className="mb-6 text-3xl">My bookings</h1>
+    <div className="mx-auto max-w-4xl">
+      <h1 className="text-4xl">My bookings</h1>
+      <p className="text-ink-muted mt-2 mb-8 text-sm">Your tickets, past and upcoming.</p>
       {query.isPending ? (
         <Skeleton className="h-40" />
       ) : query.isError ? (
@@ -39,7 +40,7 @@ export function MyBookingsPage() {
               <Tabs.Trigger
                 key={value}
                 value={value}
-                className="text-ink-muted data-[state=active]:border-accent data-[state=active]:text-accent -mb-px border-b-2 border-transparent py-2 text-sm font-medium"
+                className="text-ink-muted data-[state=active]:border-ink data-[state=active]:text-ink -mb-px border-b-2 border-transparent py-2 text-sm font-medium"
               >
                 {label} ({bookings.filter((booking) => groupOf(booking) === value).length})
               </Tabs.Trigger>
@@ -54,7 +55,10 @@ export function MyBookingsPage() {
                     title={`No ${label.toLowerCase()} bookings`}
                     body="Tickets you book will appear here."
                     action={
-                      <Link to="/" className="text-accent text-sm font-medium underline">
+                      <Link
+                        to="/"
+                        className="text-ink text-sm font-semibold underline underline-offset-4"
+                      >
                         Browse events
                       </Link>
                     }

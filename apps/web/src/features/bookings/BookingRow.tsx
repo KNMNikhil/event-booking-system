@@ -18,16 +18,17 @@ export function BookingRow({ booking, onView }: { booking: MyBookingDto; onView:
 
   return (
     <li className="bg-surface border-line flex overflow-hidden rounded-2xl border">
-      <div className={cx('hidden w-28 shrink-0 sm:block', cancelled && 'opacity-40 grayscale')}>
+      <div className={cx('relative hidden w-36 shrink-0 sm:block', cancelled && 'opacity-40')}>
         <Poster
-          code={event.code}
           name={event.name}
           category={event.category}
           imageUrl={event.imageUrl}
+          width={300}
+          className="absolute inset-0"
         />
       </div>
       <div className="min-w-0 flex-1 p-4">
-        <p className="text-accent text-xs font-medium">{formatDateTime(event.startsAt)}</p>
+        <p className="text-ink-muted text-xs font-medium">{formatDateTime(event.startsAt)}</p>
         <h3 className="mt-1 text-lg">
           <Link to={`/events/${event.id}`} className="hover:underline">
             {event.name}
@@ -37,13 +38,13 @@ export function BookingRow({ booking, onView }: { booking: MyBookingDto; onView:
         <span
           className={cx(
             'mt-3 inline-block rounded-full px-2.5 py-0.5 text-xs font-medium',
-            cancelled ? 'bg-danger/10 text-danger' : 'bg-success/10 text-success',
+            cancelled ? 'border-line text-ink-muted border line-through' : 'bg-ink text-on-ink',
           )}
         >
           {cancelled ? 'Cancelled' : 'Confirmed'}
         </span>
       </div>
-      <div className="border-champagne/50 flex w-36 shrink-0 flex-col items-end justify-between gap-3 border-l border-dashed p-4">
+      <div className="border-line flex w-36 shrink-0 flex-col items-end justify-between gap-3 border-l border-dashed p-4">
         <div className="text-right">
           <p className="tabular font-semibold">{formatPrice(booking.totalPrice)}</p>
           <p className="text-ink-muted text-xs">

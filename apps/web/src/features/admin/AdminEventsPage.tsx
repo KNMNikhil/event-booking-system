@@ -6,6 +6,7 @@ import { Field } from '../../components/ui/Field';
 import { EmptyState, ErrorState, Skeleton } from '../../components/ui/States';
 import { capitalise, formatDateTime, formatPrice } from '../../lib/format';
 import { useDebounced } from '../../lib/useDebounced';
+import { Poster } from '../events/Poster';
 import { EventFormDialog } from './EventFormDialog';
 import { useAdminEvents } from './queries';
 import { AddSeatsDialog, DeleteEventDialog } from './SeatsAndDelete';
@@ -24,7 +25,7 @@ export function AdminEventsPage() {
   return (
     <>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-        <h1 className="text-3xl">Manage events</h1>
+        <h1 className="text-4xl">Manage events</h1>
         <div className="flex items-end gap-3">
           <Field
             label="Filter by name"
@@ -36,6 +37,21 @@ export function AdminEventsPage() {
           </Button>
         </div>
       </div>
+
+      <dl className="mb-6 grid grid-cols-3 gap-3">
+        {[
+          ['Events listed', rows.length],
+          ['Upcoming', rows.filter((event) => new Date(event.startsAt) > new Date()).length],
+          ['Seats on sale', rows.reduce((sum, event) => sum + event.seatsAvailable, 0)],
+        ].map(([label, value]) => (
+          <div key={label} className="border-line bg-surface rounded-2xl border p-4">
+            <dt className="text-ink-muted text-xs">{label}</dt>
+            <dd className="font-display tabular mt-1 text-2xl">
+              {Number(value).toLocaleString('en-IN')}
+            </dd>
+          </div>
+        ))}
+      </dl>
 
       {events.isPending ? (
         <Skeleton className="h-64" />
@@ -59,10 +75,22 @@ export function AdminEventsPage() {
               {rows.map((event) => (
                 <tr key={event.id}>
                   <td className="px-4 py-3">
-                    <p className="font-medium">{event.name}</p>
-                    <p className="text-ink-muted text-xs">
-                      {event.code} · {capitalise(event.category)} · {event.venue}
-                    </p>
+                    <div className="flex items-center gap-3">
+                      <div className="h-12 w-16 shrink-0 overflow-hidden rounded-lg">
+                        <Poster
+                          name={event.name}
+                          category={event.category}
+                          imageUrl={event.imageUrl}
+                          width={160}
+                        />
+                      </div>
+                      <div>
+                        <p className="font-medium">{event.name}</p>
+                        <p className="text-ink-muted text-xs">
+                          {event.code} · {capitalise(event.category)} · {event.venue}
+                        </p>
+                      </div>
+                    </div>
                   </td>
                   <td className="px-4 py-3">
                     {formatDateTime(event.startsAt)}

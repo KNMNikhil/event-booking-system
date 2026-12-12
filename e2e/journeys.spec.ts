@@ -79,3 +79,18 @@ test('an admin adds, edits, grows and deletes an event', async ({ page }) => {
   await dialog.getByRole('button', { name: 'Delete event' }).click();
   await expect(row).toHaveCount(0);
 });
+
+test('a visitor browses without an account and is asked to sign in to book', async ({ page }) => {
+  await page.goto('/');
+  const card = page.getByRole('article', { name: 'The Lantern Keeper' });
+  await card.getByRole('button', { name: 'Book' }).click();
+
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('button', { name: 'Use demo account' }).click();
+  await dialog.getByRole('button', { name: 'Sign in' }).click();
+
+  await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
+  await expect(dialog).toHaveCount(0);
+  await card.getByRole('button', { name: 'Book' }).click();
+  await expect(page.getByRole('button', { name: 'Confirm booking' })).toBeVisible();
+});

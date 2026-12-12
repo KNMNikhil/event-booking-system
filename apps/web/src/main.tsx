@@ -20,7 +20,17 @@ createRoot(document.getElementById('root')!).render(
       <BrowserRouter>
         <AuthProvider>
           <AppRoutes />
-          <Toaster position="bottom-center" toastOptions={{ className: 'font-sans' }} />
+          <Toaster
+            position="bottom-center"
+            toastOptions={{
+              className: 'font-sans',
+              style: {
+                background: 'var(--color-surface)',
+                color: 'var(--color-ink)',
+                borderColor: 'var(--color-line)',
+              },
+            }}
+          />
         </AuthProvider>
       </BrowserRouter>
     </QueryClientProvider>

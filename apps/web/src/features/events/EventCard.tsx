@@ -1,4 +1,5 @@
 import type { EventDto } from '@ebs/shared';
+import { MapPin } from 'lucide-react';
 import { useId } from 'react';
 import { Link } from 'react-router';
 import { capitalise, formatDateTime, formatPrice } from '../../lib/format';
@@ -13,38 +14,37 @@ export function EventCard({ event }: { event: EventDto }) {
   return (
     <article
       aria-labelledby={titleId}
-      className="group bg-surface border-line hover:shadow-soft flex flex-col overflow-hidden rounded-2xl border transition-shadow"
+      className="group border-line bg-surface hover:shadow-soft flex flex-col overflow-hidden rounded-2xl border transition duration-300 hover:-translate-y-1"
     >
       <Link
         to={`/events/${event.id}`}
-        className="relative block aspect-[4/5] overflow-hidden"
+        className="relative block aspect-[4/3] overflow-hidden"
         tabIndex={-1}
         aria-hidden
       >
-        <Poster
-          code={event.code}
-          name={event.name}
-          category={event.category}
-          imageUrl={event.imageUrl}
-          className="transition-transform duration-500 group-hover:scale-[1.03]"
-        />
-        <span className="bg-surface/90 absolute top-3 left-3 rounded-full px-2.5 py-1 text-xs font-medium">
+        <Poster name={event.name} category={event.category} imageUrl={event.imageUrl} />
+        <span className="absolute top-3 left-3 rounded-full bg-black/70 px-3 py-1 text-xs font-medium text-white backdrop-blur">
           {capitalise(event.category)}
         </span>
       </Link>
       <div className="flex flex-1 flex-col p-4">
-        <p className="text-accent text-xs font-medium">{formatDateTime(event.startsAt)}</p>
-        <h3 id={titleId} className="mt-1.5 text-lg leading-snug">
+        <p className="text-ink-muted text-xs font-medium tracking-wide uppercase">
+          {formatDateTime(event.startsAt)}
+        </p>
+        <h3 id={titleId} className="mt-2 text-xl leading-snug">
           <Link to={`/events/${event.id}`} className="hover:underline">
             {event.name}
           </Link>
         </h3>
-        <p className="text-ink-muted mt-1 text-sm">{event.venue}</p>
-        <div className="mt-auto flex items-end justify-between gap-3 pt-4">
+        <p className="text-ink-muted mt-1.5 mb-4 flex items-start gap-1.5 text-sm">
+          <MapPin className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+          <span>{event.venue}</span>
+        </p>
+        <div className="border-line mt-auto flex items-center justify-between gap-3 border-t pt-4">
           <div>
-            <p className="tabular font-semibold">{formatPrice(event.ticketPrice)}</p>
+            <p className="tabular text-lg font-semibold">{formatPrice(event.ticketPrice)}</p>
             {few && (
-              <p className="text-warn text-xs">
+              <p className="text-ink text-xs font-medium">
                 {event.seatsAvailable} {event.seatsAvailable === 1 ? 'seat' : 'seats'} left
               </p>
             )}

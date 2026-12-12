@@ -3,11 +3,11 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { cx } from '../../lib/cx';
-import { formatDateTime, formatPrice } from '../../lib/format';
+import { capitalise, formatDateTime, formatPrice } from '../../lib/format';
 import { BookButton } from './BookButton';
 import { Poster } from './Poster';
 
-const arrow = 'border-line bg-surface/80 hover:bg-surface rounded-full border p-2';
+const arrow = 'rounded-full border border-white/30 p-2.5 text-white hover:bg-white/15';
 
 /** A featured slideshow of the next few events. It only moves when the visitor asks. */
 export function Hero({ events }: { events: EventDto[] }) {
@@ -19,71 +19,69 @@ export function Hero({ events }: { events: EventDto[] }) {
   return (
     <section
       aria-label="Featured events"
-      className="border-line bg-surface relative mb-10 overflow-hidden rounded-3xl border"
+      className="relative mb-12 flex min-h-[26rem] items-end overflow-hidden rounded-3xl bg-black sm:min-h-[30rem]"
     >
-      <div className="absolute inset-0 scale-110 opacity-25 blur-3xl" aria-hidden>
+      <div key={event.id} className="animate-rise absolute inset-0">
         <Poster
-          code={event.code}
           name={event.name}
           category={event.category}
           imageUrl={event.imageUrl}
+          width={1600}
+          className="brightness-150"
         />
       </div>
-      <div
-        key={event.id}
-        className="animate-rise relative grid items-center gap-8 p-6 sm:p-10 md:grid-cols-[1fr_auto]"
-      >
+      {/* Keeps the white text readable over any photograph, in both themes. */}
+      <div className="absolute inset-0 bg-linear-to-t from-black/90 via-black/35 to-transparent" />
+      <div className="relative flex w-full flex-col gap-6 p-6 text-white sm:p-10 md:flex-row md:items-end md:justify-between">
         <div>
-          <p className="text-accent text-sm font-medium">{formatDateTime(event.startsAt)}</p>
-          <h2 className="mt-2 max-w-xl text-3xl leading-tight sm:text-4xl">
+          <p className="text-xs font-semibold tracking-[0.2em] uppercase">
+            Featured · {capitalise(event.category)}
+          </p>
+          <h2 className="mt-3 max-w-2xl text-4xl leading-[1.1] sm:text-6xl">
             <Link to={`/events/${event.id}`}>{event.name}</Link>
           </h2>
-          <p className="text-ink-muted mt-3">{event.venue}</p>
-          <p className="tabular mt-4 text-sm font-semibold">
-            {formatPrice(event.ticketPrice)} onwards
+          <p className="mt-4 text-sm text-white/80">
+            {formatDateTime(event.startsAt)} · {event.venue}
           </p>
-          <BookButton event={event} label="Book tickets" className="mt-6" />
-        </div>
-        <div className="shadow-soft mx-auto hidden aspect-[3/4] w-48 md:block overflow-hidden rounded-2xl sm:w-60">
-          <Poster
-            code={event.code}
-            name={event.name}
-            category={event.category}
-            imageUrl={event.imageUrl}
-          />
-        </div>
-      </div>
-      {events.length > 1 && (
-        <div className="relative flex items-center justify-center gap-4 pb-5">
-          <button
-            type="button"
-            aria-label="Previous featured event"
-            className={arrow}
-            onClick={() => move(-1)}
-          >
-            <ChevronLeft className="size-4" aria-hidden />
-          </button>
-          <div className="flex gap-1.5" aria-hidden>
-            {events.map((item, position) => (
-              <span
-                key={item.id}
-                className={cx(
-                  'h-1.5 rounded-full transition-all',
-                  position === index % events.length ? 'bg-accent w-5' : 'bg-line w-1.5',
-                )}
-              />
-            ))}
+          <div className="mt-6 flex flex-wrap items-center gap-5">
+            <span data-theme="light" className="rounded-full">
+              <BookButton event={event} label="Book tickets" className="bg-surface! text-ink!" />
+            </span>
+            <p className="tabular text-sm font-semibold">From {formatPrice(event.ticketPrice)}</p>
           </div>
-          <button
-            type="button"
-            aria-label="Next featured event"
-            className={arrow}
-            onClick={() => move(1)}
-          >
-            <ChevronRight className="size-4" aria-hidden />
-          </button>
         </div>
-      )}
+        {events.length > 1 && (
+          <div className="flex items-center gap-4">
+            <div className="flex gap-1.5" aria-hidden>
+              {events.map((item, position) => (
+                <span
+                  key={item.id}
+                  className={cx(
+                    'h-1 rounded-full transition-all',
+                    position === index % events.length ? 'w-7 bg-white' : 'w-3 bg-white/35',
+                  )}
+                />
+              ))}
+            </div>
+            <button
+              type="button"
+              aria-label="Previous featured event"
+              className={arrow}
+              onClick={() => move(-1)}
+            >
+              <ChevronLeft className="size-4" aria-hidden />
+            </button>
+            <button
+              type="button"
+              aria-label="Next featured event"
+              className={arrow}
+              onClick={() => move(1)}
+            >
+              <ChevronRight className="size-4" aria-hidden />
+            </button>
+          </div>
+        )}
+      </div>
     </section>
   );
 }

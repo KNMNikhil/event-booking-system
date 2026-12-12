@@ -24,43 +24,55 @@ export function EventDetailPage() {
       >
         <ArrowLeft className="size-4" aria-hidden /> All events
       </Link>
-      <div className="grid gap-8 md:grid-cols-[18rem_1fr] lg:grid-cols-[20rem_1fr_18rem]">
-        <div className="shadow-soft mx-auto aspect-[3/4] w-full max-w-xs overflow-hidden rounded-2xl">
-          <Poster
-            code={event.code}
-            name={event.name}
-            category={event.category}
-            imageUrl={event.imageUrl}
-          />
-        </div>
+      <div className="relative mb-8 h-64 overflow-hidden rounded-3xl bg-black sm:h-96">
+        <Poster
+          name={event.name}
+          category={event.category}
+          imageUrl={event.imageUrl}
+          width={1600}
+        />
+      </div>
+      <div className="grid gap-10 lg:grid-cols-[1fr_22rem]">
         <div>
-          <p className="text-accent text-sm font-medium">
+          <p className="text-ink-muted text-xs font-semibold tracking-[0.2em] uppercase">
             {capitalise(event.category)} · {event.code}
           </p>
-          <h1 className="mt-2 text-4xl leading-tight">{event.name}</h1>
-          <ul className="text-ink-muted mt-5 space-y-2 text-sm">
-            <li className="flex gap-2">
-              <CalendarDays className="size-4 shrink-0" aria-hidden />
-              {formatDate(event.startsAt)} at {formatTime(event.startsAt)}
-            </li>
-            <li className="flex gap-2">
-              <MapPin className="size-4 shrink-0" aria-hidden />
-              {event.venue}
-            </li>
-          </ul>
+          <h1 className="mt-3 text-4xl leading-tight sm:text-5xl">{event.name}</h1>
           {event.description && (
-            <p className="mt-6 max-w-prose leading-relaxed">{event.description}</p>
+            <p className="mt-6 max-w-prose text-lg leading-relaxed">{event.description}</p>
           )}
+          <dl className="border-line mt-8 grid gap-6 border-t pt-8 sm:grid-cols-2">
+            <div className="flex gap-3">
+              <CalendarDays className="size-5 shrink-0" aria-hidden />
+              <div>
+                <dt className="text-ink-muted text-xs">Date and time</dt>
+                <dd className="text-sm font-semibold">
+                  {formatDate(event.startsAt)} at {formatTime(event.startsAt)}
+                </dd>
+              </div>
+            </div>
+            <div className="flex gap-3">
+              <MapPin className="size-5 shrink-0" aria-hidden />
+              <div>
+                <dt className="text-ink-muted text-xs">Venue</dt>
+                <dd className="text-sm font-semibold">{event.venue}</dd>
+              </div>
+            </div>
+          </dl>
         </div>
-        <aside className="border-line bg-surface shadow-soft h-fit rounded-2xl border p-5 md:col-span-2 lg:sticky lg:top-32 lg:col-span-1">
-          <p className="font-display tabular text-2xl">{formatPrice(event.ticketPrice)}</p>
-          <p className="text-ink-muted mt-1 flex items-center gap-1.5 text-sm">
+        <aside className="border-line bg-surface shadow-soft h-fit rounded-2xl border p-6 lg:sticky lg:top-24">
+          <p className="text-ink-muted text-xs">Per ticket</p>
+          <p className="font-display tabular text-3xl">{formatPrice(event.ticketPrice)}</p>
+          <p className="text-ink-muted mt-2 flex items-center gap-1.5 text-sm">
             <Ticket className="size-4" aria-hidden />
             {event.seatsAvailable === 0
               ? 'No seats left'
               : `${event.seatsAvailable} seats available`}
           </p>
-          <BookButton event={event} className="mt-4 w-full" />
+          <BookButton event={event} className="mt-5 w-full" />
+          <p className="text-ink-muted mt-3 text-center text-xs">
+            Free cancellation until the event starts.
+          </p>
         </aside>
       </div>
     </article>

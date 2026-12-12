@@ -1,3 +1,6 @@
+import type { EventDto } from '@ebs/shared';
+import { capitalise, formatDate, formatPrice } from '../../lib/format';
+
 /** Filter names match the API's search parameters, so the URL can be passed straight through. */
 export const FILTER_KEYS = [
   'name',
@@ -10,6 +13,15 @@ export const FILTER_KEYS = [
 ] as const;
 export type FilterKey = (typeof FILTER_KEYS)[number];
 
+/** `sort` and `available` only rearrange the results on screen; they are not sent to the API. */
+export type ViewKey = FilterKey | 'sort' | 'available';
+
+export const SORTS = [
+  { value: '', label: 'Soonest first' },
+  { value: 'price-asc', label: 'Price: low to high' },
+  { value: 'price-desc', label: 'Price: high to low' },
+];
+
 /** The active filters as a query string in a stable order, or '' when there are none. */
 export function toFilterQuery(params: URLSearchParams): string {
   const query = new URLSearchParams();
@@ -18,4 +30,49 @@ export function toFilterQuery(params: URLSearchParams): string {
     if (value) query.set(key, value);
   }
   return query.toString();
+}
+
+/** Applies the on-screen options. The API already returns events soonest first. */
+export function arrange(events: EventDto[], params: URLSearchParams): EventDto[] {
+  const list =
+    params.get('available') === '1' ? events.filter((event) => event.seatsAvailable > 0) : events;
+  const sort = params.get('sort');
+  if (sort !== 'price-asc' && sort !== 'price-desc') return list;
+  const direction = sort === 'price-asc' ? 1 : -1;
+  return [...list].sort((a, b) => (a.ticketPrice - b.ticketPrice) * direction);
+}
+
+const LABELS: Record<FilterKey, string> = {
+  name: 'Search',
+  category: 'Category',
+  venue: 'Venue',
+  from: 'From',
+  to: 'To',
+  minPrice: 'Min price',
+  maxPrice: 'Max price',
+};
+
+/** One removable chip per active filter. */
+export function activeFilters(params: URLSearchParams) {
+  return FILTER_KEYS.flatMap((key) => {
+    const value = params.get(key);
+    if (!value) return [];
+    let shown = value;
+    if (key === 'category') shown = capitalise(value);
+    if (key === 'from' || key === 'to') shown = formatDate(value);
+    if (key === 'minPrice' || key === 'maxPrice') shown = formatPrice(Number(value));
+    return [{ key, label: `${LABELS[key]} ${shown}` }];
+  });
+}
+
+const day = (date: Date) => date.toLocaleDateString('en-CA');
+
+/** Ready-made date ranges, counted from today in the visitor's time zone. */
+export function datePresets(now = new Date()) {
+  const after = (days: number) => day(new Date(now.getTime() + days * 86_400_000));
+  return [
+    { label: 'Any date', from: '', to: '' },
+    { label: 'Next 7 days', from: day(now), to: after(7) },
+    { label: 'Next 30 days', from: day(now), to: after(30) },
+  ];
 }

@@ -17,7 +17,7 @@ export function Dialog({ open, onClose, title, description, children, className 
   return (
     <Radix.Root open={open} onOpenChange={(next) => !next && onClose()}>
       <Radix.Portal>
-        <Radix.Overlay className="bg-ink/55 fixed inset-0 z-40 backdrop-blur-sm" />
+        <Radix.Overlay className="fixed inset-0 z-40 bg-black/65 backdrop-blur-md" />
         <Radix.Content
           {...(description ? {} : { 'aria-describedby': undefined })}
           className={cx(

@@ -19,9 +19,9 @@ const Detail = ({ label, value, right }: { label: string; value: string; right?:
 /** A perforation: a dashed rule with a notch bitten out of each side of the ticket. */
 const Perforation = () => (
   <div className="relative my-4" aria-hidden>
-    <div className="border-champagne/60 border-t border-dashed" />
-    <span className="bg-ink absolute -top-3 -left-9 size-6 rounded-full" />
-    <span className="bg-ink absolute -top-3 -right-9 size-6 rounded-full" />
+    <div className="border-line border-t border-dashed" />
+    <span className="absolute -top-3 -left-9 size-6 rounded-full bg-neutral-950" />
+    <span className="absolute -top-3 -right-9 size-6 rounded-full bg-neutral-950" />
   </div>
 );
 
@@ -34,7 +34,7 @@ export function TicketDialog({ booking, onClose }: { booking: MyBookingDto; onCl
   return (
     <Radix.Root open onOpenChange={(open) => !open && onClose()}>
       <Radix.Portal>
-        <Radix.Overlay className="bg-ink fixed inset-0 z-40" />
+        <Radix.Overlay className="fixed inset-0 z-40 bg-neutral-950" />
         <Radix.Content
           aria-describedby={undefined}
           className="animate-rise fixed inset-0 z-50 overflow-y-auto px-4 py-6"
@@ -47,17 +47,14 @@ export function TicketDialog({ booking, onClose }: { booking: MyBookingDto; onCl
               </Radix.Close>
             </div>
 
+            {/* A ticket is paper: it stays light in both themes, so codes scan and print well. */}
             <div
+              data-theme="light"
               data-print
               className="bg-surface relative overflow-hidden rounded-3xl px-6 pt-3 pb-6"
             >
-              <div className="ring-champagne/40 -mx-3 aspect-[16/9] overflow-hidden rounded-2xl ring-1">
-                <Poster
-                  code={event.code}
-                  name={event.name}
-                  category={event.category}
-                  imageUrl={event.imageUrl}
-                />
+              <div className="ring-line -mx-3 aspect-[16/9] overflow-hidden rounded-2xl ring-1">
+                <Poster name={event.name} category={event.category} imageUrl={event.imageUrl} />
               </div>
               <h2 className="mt-5 text-center text-2xl leading-tight">{event.name}</h2>
               <Perforation />
@@ -81,7 +78,7 @@ export function TicketDialog({ booking, onClose }: { booking: MyBookingDto; onCl
                     value={reference}
                     size={148}
                     title="Ticket QR code"
-                    fgColor="#19171C"
+                    fgColor="#0c0c0c"
                   />
                 </div>
               ) : (

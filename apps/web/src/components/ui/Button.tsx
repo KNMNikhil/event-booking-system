@@ -2,10 +2,10 @@ import type { ButtonHTMLAttributes } from 'react';
 import { cx } from '../../lib/cx';
 
 const variants = {
-  primary: 'bg-ink text-white hover:bg-ink/85',
+  primary: 'bg-ink text-on-ink hover:bg-ink/85',
   secondary: 'border border-line bg-surface text-ink hover:bg-accent-soft',
   ghost: 'text-ink-muted hover:bg-accent-soft hover:text-ink',
-  danger: 'bg-danger text-white hover:bg-danger/90',
+  danger: 'bg-danger text-on-ink hover:bg-danger/90',
 };
 
 const sizes = { sm: 'h-9 px-4 text-sm', md: 'h-11 px-6 text-sm' };
