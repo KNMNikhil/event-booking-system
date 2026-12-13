@@ -22,13 +22,13 @@ export function CityPicker() {
   };
 
   return (
-    <div className="hover:bg-accent-soft focus-within:bg-accent-soft relative flex items-center gap-2 rounded-xl py-1 pr-7 pl-2 transition-colors">
+    <div className="hover:bg-accent-soft focus-within:bg-accent-soft relative flex items-center gap-2 rounded-xl py-1 pr-6 pl-1 transition-colors sm:pr-7 sm:pl-2">
       <MapPin className="size-5 shrink-0" aria-hidden />
       <div className="leading-tight">
         <span className="text-ink-muted block text-[11px] uppercase">Your city</span>
         <span className="block text-sm font-semibold">{chosen || 'All cities'}</span>
       </div>
-      <ChevronDown className="text-ink-muted absolute right-2 size-4" aria-hidden />
+      <ChevronDown className="text-ink-muted absolute right-1 size-4 sm:right-2" aria-hidden />
       {/* The native list, stretched invisibly over the label: familiar on every device. */}
       <select
         aria-label="City"

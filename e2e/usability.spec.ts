@@ -51,3 +51,18 @@ test('an event page has no accessibility violations', async ({ page }) => {
     .analyze();
   expect([...violations, ...listRules.violations].map((violation) => violation.id)).toEqual([]);
 });
+
+test('the logo and account buttons share one row on a small phone', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await signIn(page, accounts.admin);
+  await page.getByLabel('City', { exact: true }).selectOption('Hyderabad');
+  const middle = async (name: 'CUE' | 'Sign out') => {
+    const target =
+      name === 'CUE'
+        ? page.getByRole('banner').getByRole('link').first()
+        : page.getByRole('button', { name });
+    const box = (await target.boundingBox())!;
+    return box.y + box.height / 2;
+  };
+  expect(Math.abs((await middle('CUE')) - (await middle('Sign out')))).toBeLessThan(6);
+});

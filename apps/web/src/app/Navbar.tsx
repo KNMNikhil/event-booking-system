@@ -11,7 +11,7 @@ import { SectionTabs } from './SectionTabs';
 
 const accountLink = ({ isActive }: { isActive: boolean }) =>
   cx(
-    'flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium transition-colors',
+    'flex items-center gap-2 rounded-full px-2 py-2 text-sm font-medium transition-colors sm:px-3',
     isActive ? 'bg-ink text-on-ink' : 'hover:bg-accent-soft',
   );
 
@@ -24,9 +24,9 @@ export function Navbar() {
   return (
     <>
       <header className="border-line/60 bg-canvas/90 z-30 border-b backdrop-blur-xl lg:sticky lg:top-0">
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-3 px-4 py-3 sm:px-6">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-3 px-3 py-3 sm:gap-x-5 sm:px-6">
           <Link to="/">
-            <Logo className="text-2xl" />
+            <Logo className="text-xl sm:text-2xl" />
           </Link>
           <div className="border-line sm:border-l sm:pl-3">
             <CityPicker />
