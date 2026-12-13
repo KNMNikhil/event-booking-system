@@ -29,6 +29,20 @@ describe('signing in and out', () => {
     expect(sessionStore.load()?.token).toBe('jwt');
   });
 
+  it('takes an admin straight to the admin panel', async () => {
+    server.use(
+      ...eventHandlers([]),
+      http.post('*/api/auth/login', () => HttpResponse.json(sessionFor('admin'))),
+    );
+    const { user } = renderApp('/login');
+
+    await user.type(screen.getByLabelText('Email'), 'asha@example.com');
+    await user.type(screen.getByLabelText('Password'), 'correct-horse');
+    await user.click(screen.getByRole('button', { name: 'Sign in' }));
+
+    expect(await screen.findByRole('heading', { name: 'Manage events' })).toBeInTheDocument();
+  });
+
   it('shows why a login failed', async () => {
     server.use(
       http.post('*/api/auth/login', () =>

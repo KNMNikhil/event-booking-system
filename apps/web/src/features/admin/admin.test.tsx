@@ -15,6 +15,44 @@ const dialog = () => within(screen.getByRole('dialog'));
 describe('admin console', () => {
   const listing = () => server.use(...eventHandlers([anEvent()]));
 
+  it('has its own header, without the shop search, bookings link or account name', async () => {
+    listing();
+    await open();
+
+    expect(screen.getByRole('link', { name: 'View website' })).toHaveAttribute('href', '/');
+    expect(screen.queryByRole('searchbox', { name: 'Search events' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'My Bookings' })).not.toBeInTheDocument();
+    expect(screen.queryByText('Asha')).not.toBeInTheDocument();
+  });
+
+  it('narrows the events being managed by section and city', async () => {
+    server.use(
+      ...eventHandlers([
+        anEvent(),
+        anEvent({ id: 'e2', name: 'The Last Reel', category: 'movies', venue: 'Lumen, Chennai' }),
+      ]),
+    );
+    const { user } = await open();
+    const sections = within(screen.getByRole('navigation', { name: 'Sections' }));
+
+    await user.click(sections.getByRole('link', { name: 'Movies' }));
+    expect(screen.queryByRole('row', { name: /Lantern/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('row', { name: /The Last Reel/ })).toBeInTheDocument();
+
+    await user.click(sections.getByRole('link', { name: 'All events' }));
+    await user.selectOptions(screen.getByLabelText('City'), 'Hyderabad');
+    expect(screen.getByRole('row', { name: /Lantern/ })).toBeInTheDocument();
+    expect(screen.queryByRole('row', { name: /The Last Reel/ })).not.toBeInTheDocument();
+  });
+
+  it('starts a new event in the section that is open', async () => {
+    listing();
+    const { user } = renderApp('/admin/events?category=movies', { role: 'admin' });
+    await user.click(await screen.findByRole('button', { name: 'Add event' }));
+
+    expect(dialog().getByLabelText('Category')).toHaveValue('movies');
+  });
+
   it('lists every event, including past ones', async () => {
     let query = '';
     server.use(
