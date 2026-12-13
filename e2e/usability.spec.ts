@@ -80,3 +80,14 @@ test('the home page loads its pictures from this site only', async ({ page }) =>
   await page.waitForTimeout(1500);
   expect(elsewhere).toEqual([]);
 });
+
+test('a page that fails to download says so and can be reloaded', async ({ page }) => {
+  await page.route('**/assets/AdminEventsPage-*.js', (route) => route.abort());
+  await signIn(page, accounts.admin);
+  await page.getByRole('link', { name: 'Admin', exact: true }).click();
+
+  await expect(page.getByRole('heading', { name: 'This page did not load' })).toBeVisible();
+  await page.unroute('**/assets/AdminEventsPage-*.js');
+  await page.getByRole('button', { name: 'Reload' }).click();
+  await expect(page.getByRole('heading', { name: 'Manage events' })).toBeVisible();
+});
