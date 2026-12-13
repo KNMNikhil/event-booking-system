@@ -2,29 +2,26 @@ import { Check } from 'lucide-react';
 import { useState } from 'react';
 import { TIMING, type Phase } from './useBookingSequence';
 
-export type Status = Phase | 'taken';
-
-const LABELS: Record<Status, string> = {
+const LABELS: Record<Phase, string> = {
   choose: 'Confirm booking',
   booking: 'Booking',
   booked: 'Booked',
   printing: 'Printing ticket',
   ready: 'Tear off ticket',
-  taken: 'Ticket taken',
 };
 
-function Label({ status }: { status: Status }) {
+function Label({ status }: { status: Phase }) {
   return (
     <span className="flex items-center justify-center gap-2">
       {status === 'booking' && <span className="book-spinner" aria-hidden />}
-      {(status === 'booked' || status === 'taken') && <Check className="size-4" aria-hidden />}
+      {status === 'booked' && <Check className="size-4" aria-hidden />}
       {LABELS[status]}
     </span>
   );
 }
 
 interface Props {
-  status: Status;
+  status: Phase;
   disabled: boolean;
   onClick: () => void;
 }
@@ -32,7 +29,7 @@ interface Props {
 /** The one button that tells the whole story, its label blurring from step to step. */
 export function StatusButton({ status, disabled, onClick }: Props) {
   // The label being replaced is kept long enough to leave as the new one arrives.
-  const [{ now, before }, setLabels] = useState<{ now: Status; before?: Status }>({ now: status });
+  const [{ now, before }, setLabels] = useState<{ now: Phase; before?: Phase }>({ now: status });
   if (status !== now) setLabels({ now: status, before: now });
 
   return (

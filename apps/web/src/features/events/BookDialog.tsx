@@ -1,8 +1,8 @@
 import * as Radix from '@radix-ui/react-dialog';
 import type { EventDto } from '@ebs/shared';
 import { useQueryClient } from '@tanstack/react-query';
-import { Minus, Plus, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { Minus, Plus, Printer, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { loadMyBookings } from '../../app/pages';
 import { FormError } from '../../components/ui/States';
@@ -11,10 +11,10 @@ import { formatDate, formatDateTime, formatPrice, formatTime } from '../../lib/f
 import { CATEGORY_PHOTOS, sized } from '../../lib/photos';
 import { cityOf } from '../../lib/venue';
 import { myBookingsQuery } from '../bookings/queries';
-import { Backdrop } from './booking/Backdrop';
 import { DitheredPhoto } from './booking/DitheredPhoto';
-import { StatusButton, type Status } from './booking/StatusButton';
+import { StatusButton } from './booking/StatusButton';
 import { TicketPaper } from './booking/TicketPaper';
+import { TornTicket } from './booking/TornTicket';
 import { TIMING, useBookingSequence, useMotion } from './booking/useBookingSequence';
 import { SLOT, useStage } from './booking/useStage';
 import { useTearOff } from './booking/useTearOff';
@@ -22,6 +22,9 @@ import { useBook } from './queries';
 
 const stepper =
   'grid size-8 place-items-center rounded-full border border-white/20 hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-35';
+
+const action =
+  'pointer-events-auto flex h-11 w-40 items-center justify-center gap-2 rounded-full text-sm font-medium shadow-lg';
 
 interface Props {
   event: EventDto;
@@ -31,18 +34,24 @@ interface Props {
 
 /**
  * Booking told as a little receipt printer: choose, confirm, watch the ticket print,
- * then tear it off.
+ * then take it: it comes to the middle of the screen, ready to print.
  */
 export function BookDialog({ event, open, onClose }: Props) {
   const [chosen, setChosen] = useState(1);
   const book = useBook(event.id);
   const queryClient = useQueryClient();
   const motion = useMotion();
-  const { phase, pulledBack, start } = useBookingSequence(book.isPending, book.isSuccess, motion);
-  const { cardRef, paperRef, width, scale, shift } = useStage(phase, pulledBack);
-  const { handlers, torn, dragging, place, tear } = useTearOff(phase === 'ready', scale);
-  const status: Status = torn ? 'taken' : phase;
+  const { phase, start } = useBookingSequence(book.isPending, book.isSuccess, motion);
+  const printed = phase === 'printing' || phase === 'ready';
+  const { paper, paperRef, width, scale, shift } = useStage(printed);
+  const { handlers, torn, dragging, place, lift, tear } = useTearOff(phase === 'ready', scale);
+  const printButton = useRef<HTMLButtonElement>(null);
   const booking = book.data;
+
+  // The card it was on has gone, so the keyboard moves on to what can be done next.
+  useEffect(() => {
+    if (lift) printButton.current?.focus();
+  }, [lift]);
 
   // Fetched ahead, so "View ticket" opens on the ticket without a loading flash.
   useEffect(() => {
@@ -56,20 +65,15 @@ export function BookDialog({ event, open, onClose }: Props) {
   const [rupees, paise = '00'] = formatPrice(total).split('.');
 
   const press = () => {
-    if (status === 'ready') return tear();
+    if (phase === 'ready') return paper && tear(paper);
     start();
     book.mutate(tickets);
   };
 
-  const printing = booking && (phase === 'printing' || phase === 'ready');
-  const { x, y, turn, gone } = place;
-
   return (
     <Radix.Root open={open} onOpenChange={(next) => !next && onClose()}>
       <Radix.Portal>
-        <Radix.Overlay className="animate-overlay fixed inset-y-0 left-0 z-40 w-screen overflow-hidden">
-          <Backdrop />
-        </Radix.Overlay>
+        <Radix.Overlay className="animate-overlay fixed inset-0 z-40 bg-black/65 backdrop-blur-md" />
         <Radix.Content
           className="animate-stage fixed inset-0 z-50 grid place-items-center overflow-hidden outline-none"
           // The stage fills the screen, so a press on its empty part is a press outside.
@@ -83,15 +87,21 @@ export function BookDialog({ event, open, onClose }: Props) {
           </p>
 
           <div
-            className="book-camera relative"
+            className="book-camera pointer-events-none relative"
             style={{
-              width: width,
+              width,
               transform: `translateY(${shift}px) scale(${scale})`,
+              // Slides down at the pace the paper comes out, so the two move as one.
+              transitionDuration: phase === 'printing' ? `${TIMING.print}ms` : undefined,
             }}
           >
             <div
-              ref={cardRef}
-              className="book-card animate-rise rounded-3xl px-5 pt-3 pb-5 text-white"
+              data-testid="booking-card"
+              inert={!!lift}
+              className={cx(
+                'book-card pointer-events-auto rounded-3xl px-5 pt-3 pb-5 text-white',
+                lift && 'book-card-away',
+              )}
             >
               <div className="book-slot" aria-hidden />
               <div className="mt-5 flex items-center gap-3">
@@ -120,8 +130,8 @@ export function BookDialog({ event, open, onClose }: Props) {
 
               {/* The count folds away once the booking is sent, leaving a compact card. */}
               <div
-                className={cx('book-fold', status !== 'choose' && 'book-fold-shut')}
-                inert={status !== 'choose'}
+                className={cx('book-fold', phase !== 'choose' && 'book-fold-shut')}
+                inert={phase !== 'choose'}
               >
                 <div className="overflow-hidden">
                   <div className="mt-5 flex items-center justify-between border-t border-dashed border-white/15 pt-4">
@@ -173,17 +183,17 @@ export function BookDialog({ event, open, onClose }: Props) {
               <div className="mt-4 space-y-3">
                 <FormError message={book.error?.message} />
                 <StatusButton
-                  status={status}
+                  status={phase}
                   disabled={
-                    !(status === 'choose' || status === 'ready') ||
-                    (status === 'choose' && event.seatsAvailable === 0)
+                    !(phase === 'choose' || phase === 'ready') ||
+                    (phase === 'choose' && event.seatsAvailable === 0)
                   }
                   onClick={press}
                 />
               </div>
             </div>
 
-            {printing && (
+            {booking && printed && !lift && (
               // Clipped at the slot while printing, so the paper appears to come out of it.
               <div
                 className={cx('absolute inset-x-7', phase === 'printing' && 'book-bay')}
@@ -201,14 +211,13 @@ export function BookDialog({ event, open, onClose }: Props) {
                     onPointerUp={handlers.onPointerUp}
                     onPointerCancel={handlers.onPointerCancel}
                     className={cx(
-                      'book-paper',
-                      phase === 'ready' && (dragging ? 'cursor-grabbing' : 'cursor-grab'),
+                      'book-paper pointer-events-auto',
+                      phase === 'ready' && (dragging ? 'cursor-grabbing' : 'cursor-pointer'),
                       torn && 'book-paper-torn',
                       dragging && 'book-paper-held',
                     )}
                     style={{
-                      transform: `translate(${x}px, ${y}px) rotate(${turn}deg)`,
-                      opacity: gone ? 0 : 1,
+                      transform: `translate(${place.x}px, ${place.y}px) rotate(${place.turn}deg)`,
                     }}
                   >
                     <TicketPaper event={event} booking={booking} />
@@ -218,20 +227,47 @@ export function BookDialog({ event, open, onClose }: Props) {
             )}
           </div>
 
+          {booking && lift && (
+            <TornTicket
+              event={event}
+              booking={booking}
+              from={lift}
+              width={width - 56}
+              motion={motion}
+            />
+          )}
+
           <Radix.Close
             aria-label="Close"
-            className="fixed top-4 right-4 rounded-full bg-black/70 p-2.5 text-white hover:bg-black"
+            className="fixed top-4 right-4 rounded-full bg-white/10 p-2.5 text-white hover:bg-white/20"
           >
             <X className="size-5" aria-hidden />
           </Radix.Close>
-          {booking && (phase === 'ready' || torn) && (
-            <Link
-              to={`/bookings?ticket=${booking.id}`}
-              state={{ fromBooking: true }}
-              className="animate-rise fixed bottom-5 left-1/2 -ml-20 flex h-11 w-40 items-center justify-center rounded-full bg-[#f4f1ea] text-sm font-medium text-[#141414] shadow-lg"
-            >
-              View ticket
-            </Link>
+          {booking && phase === 'ready' && (
+            <div className="animate-rise pointer-events-none fixed inset-x-0 bottom-5 flex justify-center gap-3">
+              {lift && (
+                <button
+                  ref={printButton}
+                  type="button"
+                  onClick={() => window.print()}
+                  className={cx(action, 'bg-[#f4f1ea] text-[#141414] hover:bg-white')}
+                >
+                  <Printer className="size-4" aria-hidden /> Print ticket
+                </button>
+              )}
+              <Link
+                to={`/bookings?ticket=${booking.id}`}
+                state={{ fromBooking: true }}
+                className={cx(
+                  action,
+                  lift
+                    ? 'border border-white/25 bg-black/40 text-white hover:bg-black/60'
+                    : 'bg-[#f4f1ea] text-[#141414] hover:bg-white',
+                )}
+              >
+                View ticket
+              </Link>
+            </div>
           )}
         </Radix.Content>
       </Radix.Portal>

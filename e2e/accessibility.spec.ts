@@ -31,4 +31,7 @@ test('main screens have no WCAG A or AA violations', async ({ page }) => {
   await page.getByRole('button', { name: 'Confirm booking' }).click();
   await expect(page.getByRole('button', { name: 'Tear off ticket' })).toBeVisible();
   expect(await violations(page)).toEqual([]);
+  await page.getByRole('button', { name: 'Tear off ticket' }).click();
+  await expect(page.getByRole('button', { name: 'Print ticket' })).toBeVisible();
+  expect(await violations(page)).toEqual([]);
 });

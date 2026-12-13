@@ -21,7 +21,7 @@ export function TicketPaper({ event, booking }: { event: EventDto; booking: Book
 
   return (
     <div className="paper ticket-paper px-4 pt-4 pb-7 font-mono text-[11px] leading-[1.6] uppercase">
-      <DitheredPhoto src={photo} width={240} height={140} className="aspect-[12/7] w-full" />
+      <DitheredPhoto src={photo} width={240} height={104} className="aspect-[12/5] w-full" />
       <p className="mt-3 text-center text-sm font-bold tracking-[0.45em]">CUE</p>
       <p className="text-ink-muted text-center text-[10px] tracking-[0.2em]">
         {capitalise(event.category)} ticket

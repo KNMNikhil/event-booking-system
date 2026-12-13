@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 export type Phase = 'choose' | 'booking' | 'booked' | 'printing' | 'ready';
 
 /** How long each part of the confirmation is on screen, in milliseconds. */
-export const TIMING = { booking: 1100, booked: 650, print: 3600, pullBack: 2000 };
+export const TIMING = { booking: 1100, booked: 650, print: 3600 };
 
 /** Motion is used only where the browser says the visitor has not asked for less of it. */
 export const useMotion = () =>
@@ -16,8 +16,6 @@ export const useMotion = () =>
 export function useBookingSequence(pending: boolean, succeeded: boolean, motion: boolean) {
   const [sentAt, setSentAt] = useState(0);
   const [step, setStep] = useState<'booking' | 'booked' | 'printing' | 'ready'>('booking');
-  // Late in the print the view pulls back, so the whole ticket ends up on screen.
-  const [pulledBack, setPulledBack] = useState(false);
 
   useEffect(() => {
     if (!succeeded || !motion) return;
@@ -26,12 +24,11 @@ export function useBookingSequence(pending: boolean, succeeded: boolean, motion:
     const timers = [
       setTimeout(() => setStep('booked'), booked),
       setTimeout(() => setStep('printing'), printing),
-      setTimeout(() => setPulledBack(true), printing + TIMING.pullBack),
       setTimeout(() => setStep('ready'), printing + TIMING.print),
     ];
     return () => timers.forEach(clearTimeout);
   }, [succeeded, motion, sentAt]);
 
   const phase: Phase = succeeded ? (motion ? step : 'ready') : pending ? 'booking' : 'choose';
-  return { phase, pulledBack, start: () => setSentAt(Date.now()) };
+  return { phase, start: () => setSentAt(Date.now()) };
 }

@@ -1,10 +1,5 @@
 /* The receipt-printer booking sequence. */
 
-/* The stage covers the page, so the space kept for its scrollbar is given up meanwhile. */
-html:has(.animate-stage[data-state='open']) {
-  scrollbar-gutter: auto;
-}
-
 .animate-stage[data-state='open'] {
   animation: fade 0.3s ease-out both;
 }
@@ -13,15 +8,33 @@ html:has(.animate-stage[data-state='open']) {
 }
 
 .book-camera {
-  transition: transform 1.3s cubic-bezier(0.55, 0.05, 0.2, 1);
+  transition: transform 0.6s cubic-bezier(0.45, 0.05, 0.55, 0.95);
   will-change: transform;
 }
 
 .book-card {
   background: linear-gradient(#1c1c1c, #141414);
-  box-shadow:
-    0 2px 4px rgb(0 0 0 / 30%),
-    0 24px 48px rgb(0 0 0 / 35%);
+  border: 1px solid rgb(255 255 255 / 9%);
+  box-shadow: 0 24px 60px rgb(0 0 0 / 45%);
+  animation: pop 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  transition:
+    opacity 0.5s ease,
+    transform 0.6s cubic-bezier(0.4, 0, 0.2, 1),
+    filter 0.5s ease;
+}
+/* Once the ticket is taken, the printer drops back out of the way. */
+.book-card-away {
+  opacity: 0;
+  transform: translateY(48px) scale(0.86);
+  filter: blur(8px);
+  pointer-events: none;
+}
+/* A short window scrolls the ticket rather than cutting it off. */
+@media (max-height: 640px) {
+  .book-centre {
+    overflow-y: auto;
+    pointer-events: auto;
+  }
 }
 
 /* The mouth of the printer, with its row of cutting teeth. */
@@ -216,6 +229,7 @@ html:has(.animate-stage[data-state='open']) {
 
 /* Paper that curls slightly at its sides and ends in the printer's zigzag. */
 .ticket-paper {
+  print-color-adjust: exact;
   position: relative;
   background: linear-gradient(90deg, #e6e2d6, #f4f1e8 9%, #f6f3ea 50%, #f4f1e8 91%, #e6e2d6);
   box-shadow: 0 6px 18px rgb(0 0 0 / 18%);
@@ -239,6 +253,7 @@ html:has(.animate-stage[data-state='open']) {
 
 @media (prefers-reduced-motion: reduce) {
   .book-camera,
+  .book-card,
   .book-fold,
   .book-paper {
     transition-duration: 0.01ms !important;
