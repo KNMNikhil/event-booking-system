@@ -21,3 +21,6 @@ export const sized = (url: string, width: number) =>
   url.startsWith('https://images.unsplash.com/')
     ? `${url.split('?')[0]}?auto=format&fit=crop&w=${width}&q=70`
     : url;
+
+/** Banner pictures are the heaviest downloads, so small screens ask for smaller ones. */
+export const bannerWidth = () => (window.innerWidth < 640 ? 900 : 1600);

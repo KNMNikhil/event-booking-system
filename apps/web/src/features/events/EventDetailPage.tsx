@@ -42,21 +42,21 @@ export function EventDetailPage() {
             <p className="mt-6 max-w-prose text-lg leading-relaxed">{event.description}</p>
           )}
           <dl className="border-line mt-8 grid gap-6 border-t pt-8 sm:grid-cols-2">
-            <div className="flex gap-3">
-              <CalendarDays className="size-5 shrink-0" aria-hidden />
-              <div>
-                <dt className="text-ink-muted text-xs">Date and time</dt>
-                <dd className="text-sm font-semibold">
-                  {formatDate(event.startsAt)} at {formatTime(event.startsAt)}
-                </dd>
-              </div>
+            <div>
+              <dt className="text-ink-muted flex items-center gap-2 text-xs">
+                <CalendarDays className="text-ink size-4 shrink-0" aria-hidden />
+                Date and time
+              </dt>
+              <dd className="mt-1 pl-6 text-sm font-semibold">
+                {formatDate(event.startsAt)} at {formatTime(event.startsAt)}
+              </dd>
             </div>
-            <div className="flex gap-3">
-              <MapPin className="size-5 shrink-0" aria-hidden />
-              <div>
-                <dt className="text-ink-muted text-xs">Venue</dt>
-                <dd className="text-sm font-semibold">{event.venue}</dd>
-              </div>
+            <div>
+              <dt className="text-ink-muted flex items-center gap-2 text-xs">
+                <MapPin className="text-ink size-4 shrink-0" aria-hidden />
+                Venue
+              </dt>
+              <dd className="mt-1 pl-6 text-sm font-semibold">{event.venue}</dd>
             </div>
           </dl>
         </div>

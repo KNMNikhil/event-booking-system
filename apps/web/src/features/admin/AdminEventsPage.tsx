@@ -60,7 +60,7 @@ export function AdminEventsPage() {
       ) : rows.length === 0 ? (
         <EmptyState title="No events" body="Add the first event to get started." />
       ) : (
-        <div className="border-line bg-surface overflow-x-auto rounded-2xl border">
+        <div className="border-line bg-surface relative overflow-x-auto rounded-2xl border">
           <table className="w-full min-w-[46rem] text-sm">
             <thead className="text-ink-muted border-line border-b text-left text-xs">
               <tr>

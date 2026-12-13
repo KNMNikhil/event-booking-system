@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { cx } from '../../lib/cx';
 import { capitalise, formatDateTime, formatPrice } from '../../lib/format';
+import { bannerWidth } from '../../lib/photos';
 import { useAutoAdvance } from '../../lib/useAutoAdvance';
 import { BookButton } from './BookButton';
 import { Poster } from './Poster';
@@ -57,7 +58,7 @@ export function Hero({ events }: { events: EventDto[] }) {
               name={event.name}
               category={event.category}
               imageUrl={event.imageUrl}
-              width={1600}
+              width={bannerWidth()}
               eager={Math.abs(at) <= 1}
             />
             {/* Keeps the white text readable over any photograph. */}

@@ -1,4 +1,5 @@
-import { Link, Outlet, useLocation } from 'react-router';
+import { useLayoutEffect } from 'react';
+import { Link, Outlet, useLocation, useNavigationType } from 'react-router';
 import { Logo } from '../components/brand/Logo';
 import { AuthModal } from '../features/auth/AuthModal';
 import { capitalise } from '../lib/format';
@@ -6,12 +7,19 @@ import { SECTIONS } from '../lib/sections';
 import { Navbar } from './Navbar';
 
 export function Layout() {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
+  const section = new URLSearchParams(search).get('category');
+  const arrival = useNavigationType();
+
+  // A new page or section starts at its top. Going back leaves the browser to restore the place.
+  useLayoutEffect(() => {
+    if (arrival !== 'POP' && window.scrollY > 0) window.scrollTo(0, 0);
+  }, [pathname, section, arrival]);
 
   return (
     <div className="flex min-h-dvh flex-col">
       <Navbar />
-      <main className="glow mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6">
+      <main className="glow mx-auto w-full max-w-7xl min-w-0 flex-1 px-4 py-8 sm:px-6">
         {/* Keyed by page, so moving between pages eases in. */}
         <div key={pathname} className="animate-rise">
           <Outlet />

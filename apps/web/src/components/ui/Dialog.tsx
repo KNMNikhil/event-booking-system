@@ -12,7 +12,7 @@ interface Props {
   className?: string;
 }
 
-/** A centred dialog on desktop and a bottom sheet on phones, with focus trapping from Radix. */
+/** A window centred on every screen size, with focus trapping from Radix. */
 export function Dialog({ open, onClose, title, description, children, className }: Props) {
   return (
     <Radix.Root open={open} onOpenChange={(next) => !next && onClose()}>
@@ -21,10 +21,8 @@ export function Dialog({ open, onClose, title, description, children, className 
         <Radix.Content
           {...(description ? {} : { 'aria-describedby': undefined })}
           className={cx(
-            'bg-surface shadow-soft animate-modal fixed inset-x-0 bottom-0 z-50 max-h-[92dvh]',
-            'overflow-y-auto rounded-t-3xl p-6',
-            'sm:inset-x-auto sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:w-[min(28rem,92vw)]',
-            'sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-3xl',
+            'bg-surface shadow-soft animate-modal fixed top-1/2 left-1/2 z-50 max-h-[92dvh]',
+            'w-[min(28rem,94vw)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-3xl p-6',
             className,
           )}
         >

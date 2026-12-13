@@ -13,7 +13,10 @@ export function SectionTabs() {
   const city = params.get('city');
 
   return (
-    <nav aria-label="Sections" className="border-line/60 border-t">
+    <nav
+      aria-label="Sections"
+      className="border-line bg-canvas/90 sticky top-0 z-30 border-b backdrop-blur-xl lg:top-[69px]"
+    >
       <ul className="no-scrollbar flex gap-1 overflow-x-auto px-1 sm:px-3">
         {[HOME, ...SECTIONS.filter((section) => section.category !== 'other')].map(
           ({ category, label, icon: Icon }) => {
@@ -26,10 +29,6 @@ export function SectionTabs() {
               <li key={label} className="shrink-0">
                 <Link
                   to={{ pathname: '/', search: search.toString() }}
-                  onClick={() => {
-                    // Start the new section from its top at once; it fades in there.
-                    if (window.scrollY > 0) window.scrollTo(0, 0);
-                  }}
                   aria-current={active ? 'page' : undefined}
                   className={cx(
                     'group relative flex items-center gap-2 px-3 py-3 text-sm font-medium transition-colors',

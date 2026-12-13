@@ -9,7 +9,7 @@ export function NotFoundPage() {
         title="Nothing on this stage"
         body="The page you were looking for does not exist."
         action={
-          <Link to="/" className="text-accent text-sm font-medium underline underline-offset-4">
+          <Link to="/" className="text-ink text-sm font-medium underline underline-offset-4">
             Back to events
           </Link>
         }
