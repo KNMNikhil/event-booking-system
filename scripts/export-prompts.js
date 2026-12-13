@@ -3,7 +3,7 @@
  * prompts/claude-code/. Contents are copied as they are, except that the home directory and the
  * email addresses or names given as arguments are redacted, which the assessment allows. GitHub refuses
  * files over 100 MB, so a long log is cut into numbered parts at line ends: joined in order they
- * are the log again.
+ * are the log again. Files are named by the day the session began, and listed in INDEX.md.
  */
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -49,27 +49,59 @@ function splitAtLineEnds(text) {
   return parts;
 }
 
+// When an entry was written, in India time, as 2026-12-12 16:05.
+const indiaTime = new Intl.DateTimeFormat('sv-SE', {
+  timeZone: 'Asia/Kolkata',
+  dateStyle: 'short',
+  timeStyle: 'short',
+});
+const timesIn = (text) =>
+  [...text.matchAll(/"timestamp":"(\d{4}-\d\d-\d\dT[\d:.]+Z)"/g)].map((match) => match[1]).sort();
+
+const index = [];
 let copied = 0;
 for (const entry of readdirSync(source, { recursive: true, withFileTypes: true })) {
   if (!entry.isFile() || !entry.name.endsWith('.jsonl')) continue;
   const file = join(entry.parentPath, entry.name);
   const text = redact(readFileSync(file, 'utf8').replaceAll(homedir(), '/Users/REDACTED'));
 
-  const destination = join(target, relative(source, file));
-  const folder = dirname(destination);
-  const name = entry.name.slice(0, -'.jsonl'.length);
+  const folder = dirname(join(target, relative(source, file)));
+  const id = entry.name.slice(0, -'.jsonl'.length);
+  const times = timesIn(text);
+  const day = indiaTime.format(new Date(times[0])).slice(0, 10);
+  const name = `${day}_session-${id.slice(0, 8)}`;
   mkdirSync(folder, { recursive: true });
-  // An earlier export of the same log may have had a different number of parts.
+  // An earlier export of the same log may have had other names or more parts.
   for (const old of readdirSync(folder)) {
-    if (old === entry.name || (old.startsWith(`${name}.part-`) && old.endsWith('.jsonl'))) {
-      rmSync(join(folder, old));
-    }
+    if (old.includes(id.slice(0, 8)) && old.endsWith('.jsonl')) rmSync(join(folder, old));
   }
   const parts = splitAtLineEnds(text);
-  parts.forEach((part, index) => {
-    const suffix = parts.length > 1 ? `.part-${String(index + 1).padStart(2, '0')}` : '';
+  parts.forEach((part, at) => {
+    const suffix = parts.length > 1 ? `.part-${String(at + 1).padStart(2, '0')}` : '';
+    const written = timesIn(part);
     writeFileSync(join(folder, `${name}${suffix}.jsonl`), part);
+    index.push({
+      file: relative(target, join(folder, `${name}${suffix}.jsonl`)),
+      from: indiaTime.format(new Date(written[0])),
+      to: indiaTime.format(new Date(written.at(-1))),
+    });
   });
   copied += 1;
 }
+index.sort((a, b) => a.from.localeCompare(b.from));
+writeFileSync(
+  join(target, 'INDEX.md'),
+  [
+    '# Sessions in order',
+    '',
+    "Times are India Standard Time. Each file is the tool's own log, oldest entry first.",
+    '',
+    '| Order | File | From | To |',
+    '| --- | --- | --- | --- |',
+    ...index.map(
+      (row, at) => `| ${at + 1} | [${row.file}](${row.file}) | ${row.from} | ${row.to} |`,
+    ),
+    '',
+  ].join('\n'),
+);
 console.log(`Copied ${copied} transcript file(s) to prompts/claude-code/.`);
