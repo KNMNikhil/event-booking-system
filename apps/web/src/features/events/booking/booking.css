@@ -1,0 +1,246 @@
+/* The receipt-printer booking sequence. */
+
+/* The stage covers the page, so the space kept for its scrollbar is given up meanwhile. */
+html:has(.animate-stage[data-state='open']) {
+  scrollbar-gutter: auto;
+}
+
+.animate-stage[data-state='open'] {
+  animation: fade 0.3s ease-out both;
+}
+.animate-stage[data-state='closed'] {
+  animation: fade 0.2s ease-in reverse both;
+}
+
+.book-camera {
+  transition: transform 1.3s cubic-bezier(0.55, 0.05, 0.2, 1);
+  will-change: transform;
+}
+
+.book-card {
+  background: linear-gradient(#1c1c1c, #141414);
+  box-shadow:
+    0 2px 4px rgb(0 0 0 / 30%),
+    0 24px 48px rgb(0 0 0 / 35%);
+}
+
+/* The mouth of the printer, with its row of cutting teeth. */
+.book-slot {
+  position: relative;
+  height: 10px;
+  margin-inline: 2px;
+  border-radius: 999px;
+  background: #030303;
+}
+.book-slot::after {
+  content: '';
+  position: absolute;
+  inset: 2px 5px auto;
+  height: 6px;
+  background: conic-gradient(from 135deg at top, #0000, #eeebe1 1deg 89deg, #0000 90deg) top left /
+    6px 100% repeat-x;
+}
+
+.book-fold {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition:
+    grid-template-rows 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.35s ease;
+}
+.book-fold-shut {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+
+.book-button {
+  background: linear-gradient(#f7f5ee, #ece9e0);
+  color: #171717;
+  transition: transform 0.15s ease;
+}
+.book-button:not(:disabled):active {
+  transform: scale(0.965);
+}
+.book-button:disabled {
+  cursor: default;
+}
+
+@keyframes label-in {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateY(10px);
+  }
+}
+@keyframes label-out {
+  to {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateY(-10px);
+  }
+}
+.book-label-in {
+  animation: label-in 0.35s ease-out both;
+}
+.book-label-out {
+  animation: label-out 0.25s ease-in both;
+}
+
+@keyframes spin-ring {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.book-spinner {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  border: 2px solid rgb(0 0 0 / 15%);
+  border-top-color: #171717;
+  animation: spin-ring 0.8s linear infinite;
+}
+
+/* The paper creeps out in small surges, the way a thermal printer feeds. */
+@keyframes feed {
+  0% {
+    transform: translateY(100%);
+  }
+  16% {
+    transform: translateY(80%);
+  }
+  34% {
+    transform: translateY(60%);
+  }
+  52% {
+    transform: translateY(42%);
+  }
+  72% {
+    transform: translateY(23%);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+.book-bay {
+  overflow: hidden;
+  padding-inline: 12px;
+  margin-inline: -12px;
+}
+.book-feed {
+  animation: feed linear both;
+  animation-timing-function: cubic-bezier(0.45, 0.05, 0.55, 0.95);
+}
+
+/* The dark fill that crosses the button, its leading edge breaking into dots. */
+.book-progress {
+  --edge: 26px;
+  position: absolute;
+  inset: 0;
+}
+.book-progress-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 100%;
+  background: #56534d;
+  animation: progress-fill linear both;
+  animation-duration: inherit;
+}
+.book-progress-fill::after {
+  content: '';
+  position: absolute;
+  inset: 0 calc(var(--edge) * -1) 0 100%;
+  background: radial-gradient(circle, #56534d 1.3px, transparent 1.6px) 0 0 / 4px 4px;
+  mask-image: linear-gradient(to right, #000, transparent);
+}
+.book-progress-label {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  animation: progress-label linear both;
+  animation-duration: inherit;
+}
+@keyframes progress-fill {
+  from {
+    width: 0;
+  }
+}
+@keyframes progress-label {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* The dark fill breaks up into ever smaller dots, leaving the cream button behind. */
+@property --dot {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes dissolve {
+  from {
+    --dot: 3.2px;
+  }
+  to {
+    --dot: 0px;
+    opacity: 0;
+  }
+}
+.book-dissolve {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(circle, #56534d var(--dot), transparent calc(var(--dot) + 0.4px)) 0
+    0 / 5px 5px;
+  animation: dissolve 0.7s ease-out;
+}
+
+.book-paper {
+  touch-action: none;
+  user-select: none;
+  transform-origin: 50% 100%;
+  transition:
+    transform 0.55s cubic-bezier(0.2, 1.25, 0.35, 1),
+    opacity 0.45s ease;
+}
+.book-paper-torn {
+  transform-origin: 50% 50%;
+}
+.book-paper-held {
+  transition: none;
+}
+
+/* Paper that curls slightly at its sides and ends in the printer's zigzag. */
+.ticket-paper {
+  position: relative;
+  background: linear-gradient(90deg, #e6e2d6, #f4f1e8 9%, #f6f3ea 50%, #f4f1e8 91%, #e6e2d6);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 18%);
+  transition: box-shadow 0.3s ease;
+}
+.ticket-paper::after {
+  content: '';
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 3px;
+  background: conic-gradient(from 135deg at top, #0000, #f2efe6 1deg 89deg, #0000 90deg) top left /
+    6px 100% repeat-x;
+}
+.book-paper-torn .ticket-paper {
+  box-shadow: 0 22px 40px rgb(0 0 0 / 32%);
+}
+/* While it is still in the printer the paper casts no shadow of its own. */
+.book-bay .ticket-paper {
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book-camera,
+  .book-fold,
+  .book-paper {
+    transition-duration: 0.01ms !important;
+  }
+}

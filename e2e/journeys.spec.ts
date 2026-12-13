@@ -15,7 +15,7 @@ test('a visitor registers, finds a play, books, views the ticket and cancels', a
 
   await card.getByRole('button', { name: 'Book' }).click();
   await page.getByRole('button', { name: 'More tickets' }).click();
-  await expect(page.getByTestId('total-price')).toHaveText('₹900');
+  await expect(page.getByTestId('total-price')).toHaveText('₹900.00');
   await page.getByRole('button', { name: 'Confirm booking' }).click();
 
   await page.getByRole('link', { name: 'View ticket' }).click();

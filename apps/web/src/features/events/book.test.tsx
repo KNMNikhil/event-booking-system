@@ -91,15 +91,11 @@ describe('booking dialog', () => {
   });
 
   it('goes through booking, booked and printing when motion is allowed', async () => {
-    window.matchMedia = ((query: string) => ({ matches: true, media: query })) as never;
-    try {
-      await booked();
+    window.matchMedia = (query) => ({ matches: true, media: query }) as MediaQueryList;
+    await booked();
 
-      for (const name of ['Booking', 'Booked', 'Printing ticket', 'Tear off ticket']) {
-        expect(await screen.findByRole('button', { name }, { timeout: 8000 })).toBeInTheDocument();
-      }
-    } finally {
-      delete (window as { matchMedia?: unknown }).matchMedia;
+    for (const name of ['Booking', 'Booked', 'Printing ticket', 'Tear off ticket']) {
+      expect(await screen.findByRole('button', { name }, { timeout: 8000 })).toBeInTheDocument();
     }
   });
 
