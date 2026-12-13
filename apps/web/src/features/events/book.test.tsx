@@ -6,7 +6,13 @@ import { renderApp } from '../../test/renderApp';
 import { server } from '../../test/server';
 
 const openDialog = async (seatsAvailable = 3) => {
-  server.use(...eventHandlers([anEvent({ seatsAvailable })]));
+  server.use(
+    ...eventHandlers([anEvent({ seatsAvailable })]),
+    // The list behind "View ticket" is fetched ahead once a booking succeeds.
+    http.get('*/api/bookings/me', () =>
+      HttpResponse.json({ data: [], meta: { page: 1, limit: 100, total: 0 } }),
+    ),
+  );
   const view = renderApp('/', { role: 'user' });
   await view.user.click(await screen.findByRole('button', { name: 'Book' }));
   const dialog = within(await screen.findByRole('dialog'));
