@@ -21,7 +21,6 @@ test('a visitor registers, finds a play, books, views the ticket and cancels', a
   await page.getByRole('link', { name: 'View ticket' }).click();
   const ticket = page.getByRole('dialog');
   await expect(ticket.getByText('Admits 2')).toBeVisible();
-  await expect(ticket.locator('svg:has(title)')).toBeVisible();
   await ticket.getByRole('button', { name: 'Close' }).click();
 
   await page.getByRole('button', { name: 'Cancel booking' }).click();

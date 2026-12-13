@@ -1,4 +1,4 @@
-# Proscenium: theatre and live event tickets
+# CUE: theatre and live event tickets
 
 A full-stack ticket booking system built for Incubyte's TDD Kata. Visitors browse upcoming theatre,
 concert, conference, sports and comedy events; signed-in users book and cancel tickets; admins
@@ -15,17 +15,17 @@ shared with the submission; local development uses the values in [.env.example](
 
 ## Screenshots
 
-| Home, light                                                   | Home, dark                                                        |
-| ------------------------------------------------------------- | ----------------------------------------------------------------- |
-| ![Home page in the light theme](docs/screenshots/01-home.png) | ![Home page in the dark theme](docs/screenshots/04-home-dark.png) |
+| Home                                       | Filters and events                                                     |
+| ------------------------------------------ | ---------------------------------------------------------------------- |
+| ![Home page](docs/screenshots/01-home.png) | ![Filters and event cards](docs/screenshots/02-filters-and-events.png) |
 
-| Filters and events                                                     | Event detail                                          |
-| ---------------------------------------------------------------------- | ----------------------------------------------------- |
-| ![Filters and event cards](docs/screenshots/02-filters-and-events.png) | ![Event detail](docs/screenshots/06-event-detail.png) |
+| Sign up                                            | Log in                                           |
+| -------------------------------------------------- | ------------------------------------------------ |
+| ![Sign-up window](docs/screenshots/03-sign-up.png) | ![Log-in window](docs/screenshots/05-log-in.png) |
 
-| Sign up                                            | Log in, dark                                                            |
-| -------------------------------------------------- | ----------------------------------------------------------------------- |
-| ![Sign-up window](docs/screenshots/03-sign-up.png) | ![Log-in window in the dark theme](docs/screenshots/05-log-in-dark.png) |
+| Event detail                                          |
+| ----------------------------------------------------- |
+| ![Event detail](docs/screenshots/06-event-detail.png) |
 
 | Booking confirmed                                                  |
 | ------------------------------------------------------------------ |
@@ -52,7 +52,7 @@ shared with the submission; local development uses the values in [.env.example](
 - Browse without an account; register and sign in from a window over the page (JWT, user and admin roles).
 - Upcoming events with search by name; filters for venue, category, date range and price, with
   date shortcuts, sorting and a "hide sold out" option.
-- Light and dark black-and-white themes.
+- A dark, black-and-white interface with photography in colour.
 - Book a chosen number of tickets. The button is disabled for sold-out and started events.
 - My Bookings with upcoming, past and cancelled tabs, cancellation and a printable e-ticket.
 - Admin console to add, edit and delete events and to add seats.
@@ -190,7 +190,7 @@ tests, the concurrency check and the later visual changes were written after the
 - Tickets are general admission. A theatre seat map is the next feature.
 - No payments, idempotency keys, waitlist or generated API documentation.
 - Photographs are hot-linked from [Unsplash](https://unsplash.com/license).
-- Events, venues and tickets are invented; the ticket barcode and QR code are not scanned anywhere.
+- Events, venues and tickets are invented; the ticket barcode is not scanned anywhere.
 
 ## My AI Usage
 
