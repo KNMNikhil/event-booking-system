@@ -39,6 +39,8 @@ describe('seedDatabase', () => {
     expect(inCategory('concert')).toBeGreaterThan(0);
     expect(inCategory('conference')).toBeGreaterThan(0);
     expect(inCategory('sports')).toBeGreaterThan(0);
+    expect(inCategory('movies')).toBeGreaterThan(0);
+    expect(inCategory('dining')).toBeGreaterThan(0);
     expect(events.some((e) => e.seatsAvailable === 0)).toBe(true);
     expect(events.some((e) => e.startsAt < ctx.clock.now())).toBe(true);
   });

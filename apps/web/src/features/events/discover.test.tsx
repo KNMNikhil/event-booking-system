@@ -56,7 +56,7 @@ describe('discover page', () => {
     await waitFor(() =>
       expect(queries.at(-1)).toBe('?category=theatre&venue=Marigold&maxPrice=500'),
     );
-    expect(screen.getByRole('button', { name: 'Theatre' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('link', { name: 'Theatre' })).toHaveAttribute('aria-current', 'page');
   });
 
   it('searches by any term from the header', async () => {
@@ -77,14 +77,14 @@ describe('discover page', () => {
     expect(queries).toContain('jazz');
   });
 
-  it('can clear every filter', async () => {
+  it('clears the filters but stays in the section', async () => {
     server.use(...eventHandlers([anEvent()]));
     const { user } = home('/?venue=Nowhere&category=concert');
 
     await user.click(await screen.findByRole('button', { name: 'Clear filters' }));
 
     expect(screen.getByLabelText('Venue')).toHaveValue('');
-    expect(screen.getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('link', { name: 'Concerts' })).toHaveAttribute('aria-current', 'page');
   });
 
   it('offers a retry when loading fails', async () => {
