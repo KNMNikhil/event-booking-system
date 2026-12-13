@@ -66,3 +66,17 @@ test('the logo and account buttons share one row on a small phone', async ({ pag
   };
   expect(Math.abs((await middle('CUE')) - (await middle('Sign out')))).toBeLessThan(6);
 });
+
+test('the home page loads its pictures from this site only', async ({ page }) => {
+  const elsewhere: string[] = [];
+  page.on('request', (request) => {
+    const url = new URL(request.url());
+    if (request.resourceType() === 'image' && url.hostname !== 'localhost') {
+      elsewhere.push(url.hostname);
+    }
+  });
+  await page.goto('/');
+  await expect(page.getByRole('article').first()).toBeVisible();
+  await page.waitForTimeout(1500);
+  expect(elsewhere).toEqual([]);
+});

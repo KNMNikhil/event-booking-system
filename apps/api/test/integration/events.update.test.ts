@@ -31,6 +31,13 @@ describe('PUT /api/events/:id', () => {
     });
   });
 
+  it('accepts a picture that ships with the site, and no other local path', async () => {
+    const event = await createEvent(ctx);
+
+    expect((await update(event.id, { imageUrl: '/photos/abc-123.webp' })).status).toBe(200);
+    expect((await update(event.id, { imageUrl: '/photos/../secret.webp' })).status).toBe(400);
+  });
+
   it('lets an event keep its own code', async () => {
     const event = await createEvent(ctx, { code: 'HAM-1' });
     const res = await update(event.id, { code: 'ham-1', venue: 'New Hall' });

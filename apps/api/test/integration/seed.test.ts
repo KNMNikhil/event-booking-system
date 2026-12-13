@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { schema } from '../../src/db/client';
 import { seedDatabase } from '../../src/db/seedData';
@@ -43,6 +44,19 @@ describe('seedDatabase', () => {
     expect(inCategory('dining')).toBeGreaterThan(0);
     expect(events.some((e) => e.seatsAvailable === 0)).toBe(true);
     expect(events.some((e) => e.startsAt < ctx.clock.now())).toBe(true);
+  });
+
+  it('gives events pictures that ship with the site, in every size', async () => {
+    await seed();
+    const events = await ctx.db.select().from(schema.events);
+    const published = new URL('../../../web/public', import.meta.url).pathname;
+
+    for (const { imageUrl } of events.filter((event) => event.imageUrl)) {
+      expect(imageUrl).toMatch(/^\/photos\/[\w-]+\.webp$/);
+      for (const width of [400, 800, 1600]) {
+        expect(existsSync(published + imageUrl!.replace('.webp', `-${width}.webp`))).toBe(true);
+      }
+    }
   });
 
   it('can be run twice without duplicating anything', async () => {
