@@ -4,6 +4,8 @@ A full-stack ticket booking system built for Incubyte's TDD Kata. Visitors brows
 concert, conference, sports and comedy events; signed-in users book and cancel tickets; admins
 manage events and seats.
 
+**Live demo:** https://event-booking-system-pi-rose.vercel.app
+
 | Demo account | Email              | Password         |
 | ------------ | ------------------ | ---------------- |
 | User         | `demo@example.com` | `Demo-user-2026` |
