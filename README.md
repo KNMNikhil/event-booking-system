@@ -4,14 +4,12 @@ A full-stack ticket booking system built for Incubyte's TDD Kata. Visitors brows
 concert, conference, sports and comedy events; signed-in users book and cancel tickets; admins
 manage events and seats.
 
-**Live demo:** _added after the first deployment_
-
 | Demo account | Email              | Password         |
 | ------------ | ------------------ | ---------------- |
 | User         | `demo@example.com` | `Demo-user-2026` |
 
-**Use demo account** in the sign-in window fills these in. Admin credentials for the live site are
-shared with the submission; local development uses the values in [.env.example](.env.example).
+**Use demo account** in the sign-in window fills these in. The local admin login is in
+[.env.example](.env.example); a deployed site uses its own.
 
 ## Screenshots
 
