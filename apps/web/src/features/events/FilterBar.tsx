@@ -58,7 +58,7 @@ export function FilterBar({ params, venues, onChange, onClear }: Props) {
     <div className="mb-8 space-y-3">
       <div className="flex items-center gap-3">
         <div
-          className="-mx-1 flex min-w-0 flex-1 gap-2 overflow-x-auto px-1 py-1"
+          className="-mx-1 no-scrollbar flex min-w-0 flex-1 gap-2 overflow-x-auto px-1 py-1"
           role="group"
           aria-label="Category"
         >

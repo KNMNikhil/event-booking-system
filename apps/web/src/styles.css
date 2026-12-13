@@ -178,3 +178,8 @@
     inset: 0 auto auto 0;
   }
 }
+
+/* The category row scrolls sideways; its scrollbar would only add noise. */
+.no-scrollbar {
+  scrollbar-width: none;
+}
