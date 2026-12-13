@@ -1,10 +1,12 @@
 import type { EventDto } from '@ebs/shared';
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
+import { loadBookDialog } from '../../app/pages';
 import { Button } from '../../components/ui/Button';
 import { useAuth } from '../auth/AuthProvider';
 import { useAuthModal } from '../auth/useAuthModal';
 import { unavailableReason } from './availability';
-import { BookDialog } from './BookDialog';
+
+const BookDialog = lazy(loadBookDialog);
 
 interface Props {
   event: EventDto;
@@ -36,7 +38,9 @@ export function BookButton({ event, label = 'Book', size = 'md', className }: Pr
         {reason ?? label}
       </Button>
       {visit > 0 && (
-        <BookDialog key={visit} open={open} event={event} onClose={() => setOpen(false)} />
+        <Suspense fallback={null}>
+          <BookDialog key={visit} open={open} event={event} onClose={() => setOpen(false)} />
+        </Suspense>
       )}
     </>
   );

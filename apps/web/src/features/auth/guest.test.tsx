@@ -22,7 +22,7 @@ describe('browsing as a visitor', () => {
     const { user } = renderApp('/');
 
     await user.click(screen.getByRole('button', { name: 'Log in' }));
-    const dialog = within(screen.getByRole('dialog'));
+    const dialog = within(await screen.findByRole('dialog'));
     expect(dialog.getByRole('heading', { name: 'Welcome back' })).toBeInTheDocument();
 
     await user.click(dialog.getByRole('button', { name: 'Close' }));
@@ -33,7 +33,7 @@ describe('browsing as a visitor', () => {
     const { user } = renderApp('/');
 
     await user.click(screen.getByRole('button', { name: 'Sign up' }));
-    const dialog = within(screen.getByRole('dialog'));
+    const dialog = within(await screen.findByRole('dialog'));
     expect(dialog.getByRole('heading', { name: 'Create your account' })).toBeInTheDocument();
 
     await user.click(dialog.getByRole('link', { name: 'Sign in' }));
@@ -44,7 +44,7 @@ describe('browsing as a visitor', () => {
     const { user } = renderApp('/');
 
     await user.click(screen.getByRole('button', { name: 'Sign up' }));
-    const dialog = within(screen.getByRole('dialog'));
+    const dialog = within(await screen.findByRole('dialog'));
     expect(dialog.getByText('Pick your seats')).toBeInTheDocument();
 
     await user.click(dialog.getByRole('link', { name: 'Sign in' }));
@@ -56,7 +56,7 @@ describe('browsing as a visitor', () => {
     const { user } = renderApp('/');
 
     await user.click((await lantern()).getByRole('button', { name: 'Book' }));
-    const dialog = within(screen.getByRole('dialog'));
+    const dialog = within(await screen.findByRole('dialog'));
     await user.type(dialog.getByLabelText('Email'), 'asha@example.com');
     await user.type(dialog.getByLabelText('Password'), 'correct-horse');
     await user.click(dialog.getByRole('button', { name: 'Sign in' }));

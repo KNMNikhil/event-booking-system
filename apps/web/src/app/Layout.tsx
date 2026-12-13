@@ -1,15 +1,22 @@
-import { useLayoutEffect } from 'react';
+import { lazy, Suspense, useLayoutEffect, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigationType } from 'react-router';
 import { Logo } from '../components/brand/Logo';
-import { AuthModal } from '../features/auth/AuthModal';
+import { useAuthModal } from '../features/auth/useAuthModal';
 import { capitalise } from '../lib/format';
 import { SECTIONS } from '../lib/sections';
 import { Navbar } from './Navbar';
+import { loadAuthModal } from './pages';
+
+const AuthModal = lazy(loadAuthModal);
 
 export function Layout() {
   const { pathname, search } = useLocation();
   const section = new URLSearchParams(search).get('category');
   const arrival = useNavigationType();
+  // Once asked for, the sign-in window stays mounted so it can animate away.
+  const { mode } = useAuthModal();
+  const [askedToSignIn, setAsked] = useState(false);
+  if (mode && !askedToSignIn) setAsked(true);
 
   // A new page or section starts at its top. Going back leaves the browser to restore the place.
   useLayoutEffect(() => {
@@ -46,7 +53,11 @@ export function Layout() {
           </nav>
         </div>
       </footer>
-      <AuthModal />
+      {askedToSignIn && (
+        <Suspense fallback={null}>
+          <AuthModal />
+        </Suspense>
+      )}
     </div>
   );
 }

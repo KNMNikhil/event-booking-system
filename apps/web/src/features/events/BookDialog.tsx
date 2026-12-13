@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Minus, Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
+import { loadMyBookings } from '../../app/pages';
 import { Button } from '../../components/ui/Button';
 import { Dialog } from '../../components/ui/Dialog';
 import { FormError } from '../../components/ui/States';
@@ -28,7 +29,9 @@ export function BookDialog({ event, open, onClose }: Props) {
 
   // Fetched ahead, so "View ticket" opens on the ticket without a loading flash.
   useEffect(() => {
-    if (book.isSuccess) void queryClient.prefetchQuery(myBookingsQuery);
+    if (!book.isSuccess) return;
+    void queryClient.prefetchQuery(myBookingsQuery);
+    void loadMyBookings();
   }, [book.isSuccess, queryClient]);
   // The count on screen never exceeds what is left, even if that changes underneath us.
   const tickets = Math.max(1, Math.min(chosen, event.seatsAvailable));
