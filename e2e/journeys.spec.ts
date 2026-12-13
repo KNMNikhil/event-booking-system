@@ -36,7 +36,7 @@ test('sold-out events cannot be booked', async ({ page }) => {
 
 test('filters narrow the list by category and price', async ({ page }) => {
   await signIn(page, accounts.user);
-  await page.getByRole('button', { name: 'Concert', exact: true }).click();
+  await page.getByRole('link', { name: 'Concerts', exact: true }).click();
   await expect(page.getByRole('article')).toHaveCount(2);
   await page.getByLabel('Max price').fill('1300');
   await expect(page.getByRole('article')).toHaveCount(1);

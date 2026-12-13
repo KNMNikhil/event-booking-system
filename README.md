@@ -23,6 +23,10 @@ shared with the submission; local development uses the values in [.env.example](
 | -------------------------------------------------- | ------------------------------------------------ |
 | ![Sign-up window](docs/screenshots/03-sign-up.png) | ![Log-in window](docs/screenshots/05-log-in.png) |
 
+| Curated rows                                     | Movies section                            |
+| ------------------------------------------------ | ----------------------------------------- |
+| ![Curated rows](docs/screenshots/14-curated.png) | ![Movies](docs/screenshots/15-movies.png) |
+
 | Event detail                                          |
 | ----------------------------------------------------- |
 | ![Event detail](docs/screenshots/06-event-detail.png) |
@@ -50,8 +54,9 @@ shared with the submission; local development uses the values in [.env.example](
 ## Features
 
 - Browse without an account; register and sign in from a window over the page (JWT, user and admin roles).
-- Upcoming events with search by name; filters for venue, category, date range and price, with
-  date shortcuts, sorting and a "hide sold out" option.
+- A two-row navbar with a city picker and sections for movies, theatre, concerts, comedy, sports,
+  dining and conferences, plus curated rows on the home page.
+- One search box for any term, and filters for venue, date range and price.
 - A dark, black-and-white interface with photography in colour.
 - Book a chosen number of tickets. The button is disabled for sold-out and started events.
 - My Bookings with upcoming, past and cancelled tabs, cancellation and a printable e-ticket.
@@ -110,21 +115,21 @@ the assessment specifies them.
 `q` backs the single search box: every word must match the name, venue, description, code, kind of
 event (including words like "theater", "gig" or "match") or the date in India time.
 
-| Method | Path                        | Who    | Purpose                                                                                            |
-| ------ | --------------------------- | ------ | -------------------------------------------------------------------------------------------------- |
-| POST   | `/api/auth/register`        | anyone | Create an account                                                                                  |
-| POST   | `/api/auth/login`           | anyone | Get a token                                                                                        |
-| GET    | `/api/events`               | user   | Upcoming events                                                                                    |
-| GET    | `/api/events/search`        | user   | `q` (any term), `name`, `venue`, `category`, `from`, `to`, `minPrice`, `maxPrice`, `page`, `limit` |
-| GET    | `/api/events/:id`           | user   | One event                                                                                          |
-| POST   | `/api/events`               | admin  | Add an event                                                                                       |
-| PUT    | `/api/events/:id`           | admin  | Update details (not the seat count)                                                                |
-| DELETE | `/api/events/:id`           | admin  | Delete an event                                                                                    |
-| POST   | `/api/events/:id/add-seats` | admin  | `{ "seats": 10 }`                                                                                  |
-| POST   | `/api/events/:id/book`      | user   | `{ "tickets": 2 }`                                                                                 |
-| GET    | `/api/bookings/me`          | user   | Your bookings                                                                                      |
-| POST   | `/api/bookings/:id/cancel`  | owner  | Cancel and return the seats                                                                        |
-| GET    | `/api/health`               | anyone | Service and database status                                                                        |
+| Method | Path                        | Who    | Purpose                                                                                                    |
+| ------ | --------------------------- | ------ | ---------------------------------------------------------------------------------------------------------- |
+| POST   | `/api/auth/register`        | anyone | Create an account                                                                                          |
+| POST   | `/api/auth/login`           | anyone | Get a token                                                                                                |
+| GET    | `/api/events`               | user   | Upcoming events                                                                                            |
+| GET    | `/api/events/search`        | user   | `q` (any term), `name`, `venue`, `city`, `category`, `from`, `to`, `minPrice`, `maxPrice`, `page`, `limit` |
+| GET    | `/api/events/:id`           | user   | One event                                                                                                  |
+| POST   | `/api/events`               | admin  | Add an event                                                                                               |
+| PUT    | `/api/events/:id`           | admin  | Update details (not the seat count)                                                                        |
+| DELETE | `/api/events/:id`           | admin  | Delete an event                                                                                            |
+| POST   | `/api/events/:id/add-seats` | admin  | `{ "seats": 10 }`                                                                                          |
+| POST   | `/api/events/:id/book`      | user   | `{ "tickets": 2 }`                                                                                         |
+| GET    | `/api/bookings/me`          | user   | Your bookings                                                                                              |
+| POST   | `/api/bookings/:id/cancel`  | owner  | Cancel and return the seats                                                                                |
+| GET    | `/api/health`               | anyone | Service and database status                                                                                |
 
 Errors have one shape:
 

@@ -14,7 +14,9 @@ const picturesLoaded = (page: Page) =>
     [...document.images]
       .filter((image) => {
         const box = image.getBoundingClientRect();
-        return box.bottom > 0 && box.top < window.innerHeight && box.width > 0;
+        const vertical = box.bottom > 0 && box.top < window.innerHeight;
+        // Rows scroll sideways; pictures parked off to the side are never fetched.
+        return vertical && box.right > 0 && box.left < window.innerWidth && box.width > 0;
       })
       .every((image) => image.complete && image.naturalWidth > 0),
   );
@@ -29,6 +31,23 @@ test('capture the main screens', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('article').first()).toBeVisible();
   await shot(page, '01-home');
+
+  const curated = page.getByRole('region', { name: 'Curated for you' });
+  await curated.evaluate((row) => {
+    window.scrollTo(0, row.getBoundingClientRect().top + window.scrollY - 150);
+  });
+  await shot(page, '14-curated');
+
+  await page
+    .getByRole('navigation', { name: 'Sections' })
+    .getByRole('link', { name: 'Movies' })
+    .click();
+  await expect(page.getByRole('heading', { level: 2, name: 'Movies' })).toBeVisible();
+  await expect(page.getByRole('article')).toHaveCount(4);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await shot(page, '15-movies');
+  await page.getByRole('link', { name: 'For you' }).click();
+  await expect(page.getByRole('article')).toHaveCount(19);
 
   await page.getByRole('heading', { name: 'Upcoming events' }).evaluate((heading) => {
     window.scrollTo(0, heading.getBoundingClientRect().top + window.scrollY - 90);
