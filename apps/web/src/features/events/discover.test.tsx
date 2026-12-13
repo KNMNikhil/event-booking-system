@@ -59,12 +59,12 @@ describe('discover page', () => {
     expect(screen.getByRole('button', { name: 'Theatre' })).toHaveAttribute('aria-pressed', 'true');
   });
 
-  it('searches by name from the header', async () => {
+  it('searches by any term from the header', async () => {
     const queries: string[] = [];
     server.use(
       http.get('*/api/events', () => HttpResponse.json(pageOf([anEvent()]))),
       http.get('*/api/events/search', ({ request }) => {
-        queries.push(new URL(request.url).searchParams.get('name') ?? '');
+        queries.push(new URL(request.url).searchParams.get('q') ?? '');
         return HttpResponse.json(pageOf([]));
       }),
     );

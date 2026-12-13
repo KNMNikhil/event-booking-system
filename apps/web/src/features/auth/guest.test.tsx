@@ -40,6 +40,17 @@ describe('browsing as a visitor', () => {
     expect(dialog.getByRole('heading', { name: 'Welcome back' })).toBeInTheDocument();
   });
 
+  it('introduces newcomers differently from returning users', async () => {
+    const { user } = renderApp('/');
+
+    await user.click(screen.getByRole('button', { name: 'Sign up' }));
+    const dialog = within(screen.getByRole('dialog'));
+    expect(dialog.getByText('Pick your seats')).toBeInTheDocument();
+
+    await user.click(dialog.getByRole('link', { name: 'Sign in' }));
+    expect(dialog.queryByText('Pick your seats')).not.toBeInTheDocument();
+  });
+
   it('asks a visitor to sign in before booking, then stays on the page', async () => {
     server.use(http.post('*/api/auth/login', () => HttpResponse.json(sessionFor())));
     const { user } = renderApp('/');
