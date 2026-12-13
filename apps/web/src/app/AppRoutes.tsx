@@ -1,5 +1,6 @@
 import { lazy, Suspense, type ReactNode } from 'react';
 import { Route, Routes } from 'react-router';
+import { ErrorBoundary } from '../components/ui/ErrorBoundary';
 import { Skeleton } from '../components/ui/States';
 import { AuthRedirect, RequireAdmin, RequireAuth } from '../features/auth/guards';
 import { DiscoverPage } from '../features/events/DiscoverPage';
@@ -12,7 +13,9 @@ const EventDetailPage = lazy(loadEventDetail);
 const MyBookingsPage = lazy(loadMyBookings);
 
 const later = (page: ReactNode) => (
-  <Suspense fallback={<Skeleton className="h-64" />}>{page}</Suspense>
+  <ErrorBoundary>
+    <Suspense fallback={<Skeleton className="h-64" />}>{page}</Suspense>
+  </ErrorBoundary>
 );
 
 export function AppRoutes() {

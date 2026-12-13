@@ -6,6 +6,7 @@ import { Toaster } from 'sonner';
 import { z } from 'zod';
 import { AppRoutes } from './app/AppRoutes';
 import { createQueryClient } from './app/queryClient';
+import { ErrorBoundary } from './components/ui/ErrorBoundary';
 import { AuthProvider } from './features/auth/AuthProvider';
 import './styles.css';
 
@@ -19,7 +20,9 @@ createRoot(document.getElementById('root')!).render(
     <QueryClientProvider client={queryClient}>
       <BrowserRouter useTransitions={false}>
         <AuthProvider>
-          <AppRoutes />
+          <ErrorBoundary>
+            <AppRoutes />
+          </ErrorBoundary>
           <Toaster
             position="bottom-center"
             toastOptions={{
