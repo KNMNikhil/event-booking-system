@@ -9,4 +9,4 @@ file paths may be redacted, as the assessment allows.
   changed: `cat <session>.part-*.jsonl` gives back the whole log.
 
 `npm run export:prompts -- you@example.com` copies the Claude Code logs here, replacing the home
-directory path and any email address passed to it.
+directory path and any email address or name passed to it.
