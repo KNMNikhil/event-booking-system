@@ -35,3 +35,9 @@ export interface AuthResponse {
   token: string;
   user: UserDto;
 }
+
+/**
+ * A public admin account, so the admin panel can be tried in one click. It is meant to be known to
+ * everyone; a real deployment would leave it out and keep only its own ADMIN_EMAIL account.
+ */
+export const DEMO_ADMIN = { email: 'admin-demo@example.com', password: 'Demo-admin-2026' } as const;

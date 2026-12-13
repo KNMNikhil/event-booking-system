@@ -8,6 +8,7 @@ import { events, users } from './schema';
 export interface SeedAccounts {
   admin: { email: string; password: string };
   user: { email: string; password: string };
+  demoAdmin?: { email: string; password: string };
 }
 
 /** [code, name, category, venue, days from now, hour (UTC), price in rupees, seats, description] */
@@ -278,6 +279,7 @@ export async function seedDatabase(
   };
   await account('Box Office Admin', 'admin', accounts.admin);
   await account('Ananya Sharma', 'user', accounts.user);
+  if (accounts.demoAdmin) await account('Demo Admin', 'admin', accounts.demoAdmin);
 
   const startsAt = (days: number, hour: number) => {
     const date = clock.now();

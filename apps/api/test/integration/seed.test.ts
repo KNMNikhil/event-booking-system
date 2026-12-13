@@ -31,6 +31,15 @@ describe('seedDatabase', () => {
     expect(user.body.user.name).toBe('Ananya Sharma');
   });
 
+  it('adds the public demo admin when one is given', async () => {
+    const demoAdmin = { email: 'admin-demo@example.com', password: 'Demo-admin-2026' };
+    await seedDatabase(ctx.db, { ...accounts, demoAdmin }, ctx.clock, 4);
+
+    const res = await ctx.api().post('/api/auth/login').send(demoAdmin);
+
+    expect(res.body.user.role).toBe('admin');
+  });
+
   it('creates events of several categories, led by theatre, including edge cases', async () => {
     await seed();
     const events = await ctx.db.select().from(schema.events);

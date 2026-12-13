@@ -1,4 +1,5 @@
 /** `npm run db:seed [-- --reset]` */
+import { DEMO_ADMIN } from '@ebs/shared';
 import { sql } from 'drizzle-orm';
 import { loadEnv } from '../config/env';
 import { systemClock } from '../shared/clock';
@@ -29,6 +30,7 @@ try {
     {
       admin: { email: required('ADMIN_EMAIL'), password: required('ADMIN_PASSWORD') },
       user: { email: required('DEMO_USER_EMAIL'), password: required('DEMO_USER_PASSWORD') },
+      demoAdmin: DEMO_ADMIN,
     },
     systemClock,
     env.config.bcryptCost,

@@ -1,6 +1,7 @@
 import { lazy, Suspense, useLayoutEffect, useState, type ReactNode } from 'react';
 import { Link, Outlet, useLocation, useNavigationType } from 'react-router';
 import { Logo } from '../components/brand/Logo';
+import { useAuth } from '../features/auth/AuthProvider';
 import { useAuthModal } from '../features/auth/useAuthModal';
 import { capitalise } from '../lib/format';
 import { SECTIONS } from '../lib/sections';
@@ -13,6 +14,7 @@ export function Layout({ children }: { children?: ReactNode }) {
   const { pathname, search } = useLocation();
   const section = new URLSearchParams(search).get('category');
   const arrival = useNavigationType();
+  const { user } = useAuth();
   // Once asked for, the sign-in window stays mounted so it can animate away.
   const { mode } = useAuthModal();
   const [askedToSignIn, setAsked] = useState(false);
@@ -39,6 +41,14 @@ export function Layout({ children }: { children?: ReactNode }) {
             <p className="text-ink-muted mt-2 max-w-sm text-sm">
               Theatre first, and everything else worth leaving the house for.
             </p>
+            {user?.role !== 'user' && (
+              <Link
+                to={user ? '/admin/events' : '/?auth=login&next=%2Fadmin%2Fevents'}
+                className="border-line hover:bg-accent-soft mt-4 inline-block rounded-full border px-4 py-2 text-sm font-medium"
+              >
+                Admin panel
+              </Link>
+            )}
           </div>
           <nav aria-label="Categories" className="flex flex-wrap content-start gap-x-6 gap-y-2">
             {SECTIONS.map(({ category }) => (

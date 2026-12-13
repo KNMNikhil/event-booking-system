@@ -1,6 +1,6 @@
 import * as Radix from '@radix-ui/react-dialog';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { loginSchema, registerSchema, type AuthResponse } from '@ebs/shared';
+import { DEMO_ADMIN, loginSchema, registerSchema, type AuthResponse } from '@ebs/shared';
 import { useMutation } from '@tanstack/react-query';
 import { CalendarX2, Eye, EyeOff, Printer, Ticket, Zap, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -96,7 +96,9 @@ interface Values {
 function AuthForm({ mode }: { mode: AuthMode }) {
   const text = copy[mode];
   const { signIn } = useAuth();
-  const { linkTo } = useAuthModal();
+  const { linkTo, next } = useAuthModal();
+  // Asked for on the way to the admin panel, so it offers the admin's way in.
+  const forAdmin = mode === 'login' && !!next?.startsWith('/admin');
   const [showPassword, setShowPassword] = useState(false);
   const form = useForm<Values>({
     resolver: zodResolver(mode === 'login' ? loginSchema : registerSchema) as never,
@@ -180,12 +182,16 @@ function AuthForm({ mode }: { mode: AuthMode }) {
           <Button
             variant="secondary"
             className="w-full"
+            disabled={submit.isPending}
             onClick={() => {
-              form.setValue('email', DEMO.email);
-              form.setValue('password', DEMO.password);
+              const account = forAdmin ? DEMO_ADMIN : DEMO;
+              form.setValue('email', account.email);
+              form.setValue('password', account.password);
+              // The admin panel was asked for, so one press goes all the way in.
+              if (forAdmin) submit.mutate(account);
             }}
           >
-            Use demo account
+            {forAdmin ? 'Use admin account' : 'Use demo account'}
           </Button>
         )}
       </form>

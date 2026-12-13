@@ -141,3 +141,30 @@ describe('admins manage events rather than booking them', () => {
     expect(card.getByRole('button', { name: 'Customers only' })).toBeDisabled();
   });
 });
+
+describe('admin panel link in the footer', () => {
+  it('asks a visitor to sign in, then fills in the demo admin and opens the panel', async () => {
+    let sent: unknown;
+    server.use(
+      ...eventHandlers([]),
+      http.post('*/api/auth/login', async ({ request }) => {
+        sent = await request.json();
+        return HttpResponse.json(sessionFor('admin'));
+      }),
+    );
+    const { user } = renderApp('/');
+
+    await user.click(await screen.findByRole('link', { name: 'Admin panel' }));
+    await user.click(await screen.findByRole('button', { name: 'Use admin account' }));
+
+    expect(await screen.findByRole('heading', { name: 'Manage events' })).toBeInTheDocument();
+    expect(sent).toEqual({ email: 'admin-demo@example.com', password: 'Demo-admin-2026' });
+  });
+
+  it('is not offered to a signed-in customer', async () => {
+    server.use(...eventHandlers([]));
+    renderApp('/', { role: 'user' });
+    expect(await screen.findByRole('contentinfo')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Admin panel' })).not.toBeInTheDocument();
+  });
+});

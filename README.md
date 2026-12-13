@@ -10,6 +10,9 @@ manage events and seats.
 | ------------ | ------------------ | ---------------- |
 | User         | `demo@example.com` | `Demo-user-2026` |
 
+The **Admin panel** link in the footer offers a public demo admin in one click
+(`admin-demo@example.com` / `Demo-admin-2026`), so anyone can try managing events.
+
 **Use demo account** in the sign-in window fills these in. The local admin login is in
 [.env.example](.env.example); a deployed site uses its own.
 
