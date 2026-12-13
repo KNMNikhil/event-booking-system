@@ -13,7 +13,7 @@ interface Props {
 }
 
 /**
- * The event's photograph in black and white (colour returns on hover inside a `group`). If it
+ * The event's photograph, in colour against the black-and-white interface. If it
  * cannot be loaded, the title's initial stands in, so a card is never left broken.
  */
 export function Poster({ name, category, imageUrl, width = 600, className }: Props) {
@@ -44,7 +44,7 @@ export function Poster({ name, category, imageUrl, width = 600, className }: Pro
       loading="lazy"
       onError={() => setFailed(src)}
       className={cx(
-        'size-full object-cover grayscale transition duration-700 group-hover:scale-105 group-hover:grayscale-0',
+        'size-full object-cover transition duration-700 group-hover:scale-105',
         className,
       )}
     />

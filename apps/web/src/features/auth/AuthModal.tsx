@@ -70,7 +70,7 @@ export function AuthModal() {
             <img
               src={sized(AUTH_PHOTO, 1000)}
               alt=""
-              className="absolute inset-0 size-full object-cover contrast-125 grayscale"
+              className="absolute inset-0 size-full object-cover"
             />
             <div className="halftone absolute inset-0 mix-blend-overlay" aria-hidden />
             <div

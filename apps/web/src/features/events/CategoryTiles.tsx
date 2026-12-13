@@ -25,7 +25,7 @@ export function CategoryTiles({ onPick }: { onPick: (category: EventCategory) =>
                 src={sized(CATEGORY_PHOTOS[category], 400)}
                 alt=""
                 loading="lazy"
-                className="absolute inset-0 size-full object-cover grayscale transition duration-700 group-hover:scale-110 group-hover:grayscale-0"
+                className="absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-110"
               />
               <span className="absolute inset-0 bg-linear-to-t from-black/85 to-transparent" />
               <span className="font-display absolute bottom-3 left-4 text-lg text-white">

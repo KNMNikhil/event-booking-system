@@ -27,7 +27,6 @@ export function Hero({ events }: { events: EventDto[] }) {
           category={event.category}
           imageUrl={event.imageUrl}
           width={1600}
-          className="brightness-150"
         />
       </div>
       {/* Keeps the white text readable over any photograph, in both themes. */}
