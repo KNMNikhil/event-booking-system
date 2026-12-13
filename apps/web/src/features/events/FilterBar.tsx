@@ -1,9 +1,7 @@
-import { EVENT_CATEGORIES } from '@ebs/shared';
 import { SlidersHorizontal, X } from 'lucide-react';
 import { useState, type InputHTMLAttributes } from 'react';
 import { Button } from '../../components/ui/Button';
 import { cx } from '../../lib/cx';
-import { capitalise } from '../../lib/format';
 import { activeFilters, datePresets, SORTS, type ViewKey } from './filters';
 
 interface Props {
@@ -12,12 +10,6 @@ interface Props {
   onChange: (changes: Partial<Record<ViewKey, string>>) => void;
   onClear: () => void;
 }
-
-const pill = (on: boolean) =>
-  cx(
-    'shrink-0 rounded-full border px-3.5 py-1.5 text-sm transition-colors',
-    on ? 'border-ink bg-ink text-on-ink' : 'border-line bg-surface hover:bg-accent-soft',
-  );
 
 /** One cell of the filter bar: a small caption over a borderless input. */
 function Segment({
@@ -45,7 +37,6 @@ function Segment({
 
 export function FilterBar({ params, venues, onChange, onClear }: Props) {
   const [expanded, setExpanded] = useState(false);
-  const category = params.get('category') ?? '';
   const chips = activeFilters(params);
   const from = params.get('from') ?? '';
   const to = params.get('to') ?? '';
@@ -56,34 +47,15 @@ export function FilterBar({ params, venues, onChange, onClear }: Props) {
 
   return (
     <div className="mb-8 space-y-3">
-      <div className="flex items-center gap-3">
-        <div
-          className="-mx-1 no-scrollbar flex min-w-0 flex-1 gap-2 overflow-x-auto px-1 py-1"
-          role="group"
-          aria-label="Category"
-        >
-          {['', ...EVENT_CATEGORIES].map((value) => (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={category === value}
-              onClick={() => onChange({ category: value })}
-              className={pill(category === value)}
-            >
-              {value ? capitalise(value) : 'All'}
-            </button>
-          ))}
-        </div>
-        <Button
-          variant="secondary"
-          size="sm"
-          className="lg:hidden"
-          aria-expanded={expanded}
-          onClick={() => setExpanded((open) => !open)}
-        >
-          <SlidersHorizontal className="size-4" aria-hidden /> Filters
-        </Button>
-      </div>
+      <Button
+        variant="secondary"
+        size="sm"
+        className="lg:hidden"
+        aria-expanded={expanded}
+        onClick={() => setExpanded((open) => !open)}
+      >
+        <SlidersHorizontal className="size-4" aria-hidden /> Filters
+      </Button>
 
       <div className={cx('animate-rise space-y-3 lg:block', expanded ? 'block' : 'hidden')}>
         <div className="border-line bg-surface shadow-soft bg-line grid grid-cols-2 gap-px overflow-hidden rounded-2xl border lg:grid-cols-[1.7fr_1fr_1fr_0.8fr_0.8fr]">

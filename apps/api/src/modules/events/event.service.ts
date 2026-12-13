@@ -39,13 +39,14 @@ export function createEventService(events: EventRepository, clock: Clock) {
       const includePast = query.includePast === 'true';
       if (includePast && role !== 'admin') throw new ForbiddenError();
 
-      const { q, minPrice, maxPrice, name, venue, category, from, to } = query;
+      const { q, minPrice, maxPrice, name, venue, city, category, from, to } = query;
       return list(
         {
           startsAfter: includePast ? undefined : clock.now(),
           q,
           name,
           venue,
+          city,
           category,
           from,
           to,

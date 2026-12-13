@@ -78,6 +78,8 @@ export const searchSchema = pageSchema
     q: optional(z.string().trim().max(150)),
     name: optional(z.string().trim().max(150)),
     venue: optional(z.string().trim().max(150)),
+    /** Venues are written "Name, City". */
+    city: optional(z.string().trim().max(60)),
     category: optional(eventCategorySchema),
     from: optional(rangeEnd('00:00:00.000')),
     to: optional(rangeEnd('23:59:59.999')),

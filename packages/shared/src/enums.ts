@@ -9,6 +9,9 @@ export const EVENT_CATEGORIES = [
   'theatre',
   'comedy',
   'other',
+  // Added after launch: the database enum only grows at the end.
+  'movies',
+  'dining',
 ] as const;
 export type EventCategory = (typeof EVENT_CATEGORIES)[number];
 

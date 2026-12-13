@@ -9,6 +9,8 @@ export const CATEGORY_PHOTOS: Record<EventCategory, string> = {
   conference: unsplash('1587825140708-dfaf72ae4b04'),
   sports: unsplash('1626224583764-f87db24ac4ea'),
   comedy: unsplash('1683304554869-8a871c913096'),
+  movies: unsplash('1489599849927-2ee91cede3ba'),
+  dining: unsplash('1574966739987-65e38db0f7ce'),
   other: unsplash('1533174072545-7a4b6ad7a6c3'),
 };
 

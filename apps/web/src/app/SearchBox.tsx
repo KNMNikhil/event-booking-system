@@ -29,12 +29,12 @@ export function SearchBox() {
   }, [text, applied, pathname, params, navigate]);
 
   return (
-    <label className="border-line bg-canvas focus-within:border-ink mx-auto flex h-10 max-w-md items-center gap-2 rounded-full border px-4">
+    <label className="border-line bg-canvas focus-within:border-ink mx-auto flex h-11 max-w-xl items-center gap-2 rounded-full border px-4">
       <Search className="text-ink-muted size-4" aria-hidden />
       <input
         type="search"
         aria-label="Search events"
-        placeholder="Search shows, venues, cities, dates…"
+        placeholder="Search movies, events, venues, dates…"
         value={text}
         onChange={(event) => setText(event.target.value)}
         className="w-full bg-transparent text-sm outline-none"

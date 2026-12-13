@@ -50,6 +50,10 @@
 }
 
 @layer utilities {
+  /* A soft stage light falling from the top of the page. */
+  .glow {
+    background-image: radial-gradient(60rem 26rem at 50% 0, rgb(255 255 255 / 7%), transparent 70%);
+  }
   .tabular {
     font-variant-numeric: tabular-nums;
   }

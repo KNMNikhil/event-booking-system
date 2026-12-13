@@ -1,10 +1,11 @@
 import type { EventDto } from '@ebs/shared';
-import { capitalise, formatDate, formatPrice } from '../../lib/format';
+import { formatDate, formatPrice } from '../../lib/format';
 
 /** Filter names match the API's search parameters, so the URL can be passed straight through. */
 export const FILTER_KEYS = [
   'q',
   'category',
+  'city',
   'venue',
   'from',
   'to',
@@ -44,7 +45,8 @@ export function arrange(events: EventDto[], params: URLSearchParams): EventDto[]
 
 const LABELS: Record<FilterKey, string> = {
   q: 'Search',
-  category: 'Category',
+  category: 'Section',
+  city: 'City',
   venue: 'Venue',
   from: 'From',
   to: 'To',
@@ -52,13 +54,16 @@ const LABELS: Record<FilterKey, string> = {
   maxPrice: 'Max price',
 };
 
+/** The section and city come from the navbar; everything else refines what is shown there. */
+const NAVIGATION: FilterKey[] = ['category', 'city'];
+export const REFINEMENTS = FILTER_KEYS.filter((key) => !NAVIGATION.includes(key));
+
 /** One removable chip per active filter. */
 export function activeFilters(params: URLSearchParams) {
-  return FILTER_KEYS.flatMap((key) => {
+  return REFINEMENTS.flatMap((key) => {
     const value = params.get(key);
     if (!value) return [];
     let shown = value;
-    if (key === 'category') shown = capitalise(value);
     if (key === 'from' || key === 'to') shown = formatDate(value);
     if (key === 'minPrice' || key === 'maxPrice') shown = formatPrice(Number(value));
     return [{ key, label: `${LABELS[key]} ${shown}` }];

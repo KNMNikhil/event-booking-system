@@ -12,6 +12,7 @@ export interface EventFilters {
   q?: string;
   name?: string;
   venue?: string;
+  city?: string;
   category?: EventRecord['category'];
   from?: Date;
   to?: Date;
@@ -33,6 +34,8 @@ const searchable = sql`concat_ws(' ', ${events.name}, ${events.venue}, ${events.
     when 'concert' then 'concert concerts music gig gigs'
     when 'comedy' then 'comedy stand-up standup'
     when 'sports' then 'sports sport match matches game games'
+    when 'movies' then 'movies movie film films cinema screening'
+    when 'dining' then 'dining dinner food supper restaurant tasting'
     when 'conference' then 'conference conferences summit talk talks'
     else 'other'
   end,
@@ -59,6 +62,8 @@ function toWhere(f: EventFilters): SQL | undefined {
     f.q ? matchesTerms(f.q) : undefined,
     f.name ? ilike(events.name, contains(f.name)) : undefined,
     f.venue ? ilike(events.venue, contains(f.venue)) : undefined,
+    // Only the part after the comma, so "Chennai House, Mumbai" is not in Chennai.
+    f.city ? ilike(events.venue, `%, ${contains(f.city).slice(1, -1)}`) : undefined,
     f.category && eq(events.category, f.category),
     f.from && gte(events.startsAt, f.from),
     f.to && lte(events.startsAt, f.to),
