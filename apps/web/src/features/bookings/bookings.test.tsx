@@ -88,7 +88,7 @@ describe('my bookings', () => {
 });
 
 describe('e-ticket', () => {
-  it('opens with the details and reveals a QR code on request', async () => {
+  it('opens with the details, a barcode reference and no QR option', async () => {
     withBookings([upcoming]);
     const { user } = open();
 
@@ -96,11 +96,9 @@ describe('e-ticket', () => {
     const ticket = within(screen.getByRole('dialog'));
 
     expect(ticket.getByText('Admits 2')).toBeInTheDocument();
-    expect(ticket.getByText('PR-7F3A9C21')).toBeInTheDocument();
-    expect(ticket.queryByTitle('Ticket QR code')).not.toBeInTheDocument();
-
-    await user.click(ticket.getByRole('button', { name: 'Show QR code' }));
-    expect(ticket.getByTitle('Ticket QR code')).toBeInTheDocument();
+    expect(ticket.getByText('CUE-7F3A9C21')).toBeInTheDocument();
+    expect(ticket.queryByRole('button', { name: /QR|barcode/i })).not.toBeInTheDocument();
+    expect(ticket.getByRole('button', { name: 'Print ticket' })).toBeInTheDocument();
   });
 
   it('opens straight from the link shown after booking', async () => {
@@ -109,12 +107,12 @@ describe('e-ticket', () => {
     expect(await screen.findByRole('dialog')).toHaveTextContent(anEvent().name);
   });
 
-  it('has no QR code for a cancelled booking', async () => {
+  it('stamps a cancelled booking and offers no printing', async () => {
     withBookings([cancelled]);
     open('/bookings?ticket=b-cancelled');
 
     const ticket = within(await screen.findByRole('dialog'));
     expect(ticket.getByText('Cancelled')).toBeInTheDocument();
-    expect(ticket.queryByRole('button', { name: 'Show QR code' })).not.toBeInTheDocument();
+    expect(ticket.queryByRole('button', { name: 'Print ticket' })).not.toBeInTheDocument();
   });
 });

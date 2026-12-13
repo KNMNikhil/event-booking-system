@@ -65,13 +65,12 @@ describe('browsing as a visitor', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
 
-  it('switches to the dark theme and remembers it', async () => {
-    const { user } = renderApp('/');
+  it('is branded CUE and has no theme switch', () => {
+    renderApp('/');
 
-    await user.click(screen.getByRole('button', { name: 'Switch to dark theme' }));
-
-    expect(document.documentElement.dataset.theme).toBe('dark');
-    expect(localStorage.getItem('ebs.theme')).toBe('dark');
-    expect(screen.getByRole('button', { name: 'Switch to light theme' })).toBeInTheDocument();
+    expect(
+      within(screen.getByRole('banner')).getByRole('link', { name: 'CUE' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /theme/i })).not.toBeInTheDocument();
   });
 });

@@ -27,6 +27,7 @@ describe('seedDatabase', () => {
 
     expect(admin.body.user.role).toBe('admin');
     expect(user.body.user.role).toBe('user');
+    expect(user.body.user.name).toBe('Ananya Sharma');
   });
 
   it('creates events of several categories, led by theatre, including edge cases', async () => {
