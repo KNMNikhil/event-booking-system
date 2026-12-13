@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { anEvent, apiError, eventHandlers } from '../../test/fixtures';
 import { renderApp } from '../../test/renderApp';
 import { server } from '../../test/server';
@@ -75,25 +75,67 @@ describe('booking dialog', () => {
     expect(paper.getByText('Enjoy the show!')).toBeInTheDocument();
   });
 
-  it('tears the ticket off with the button', async () => {
+  /** The torn ticket is on its own in the middle, with the card gone behind it. */
+  const expectTicketInCentre = () => {
+    expect(screen.getByRole('button', { name: 'Print ticket' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'View ticket' })).toBeInTheDocument();
+    expect(screen.getByTestId('booking-card')).toHaveAttribute('inert');
+    expect(screen.getAllByTestId('ticket-paper')).toHaveLength(1);
+  };
+
+  const printedPaper = async () => {
+    await booked();
+    await screen.findByRole('button', { name: 'Tear off ticket' });
+    return screen.getByTestId('ticket-paper');
+  };
+
+  it('brings the ticket to the centre when it is torn off with the button', async () => {
     const { user } = await booked();
 
     await user.click(await screen.findByRole('button', { name: 'Tear off ticket' }));
 
-    expect(screen.getByRole('button', { name: 'Ticket taken' })).toBeDisabled();
-    expect(screen.getByRole('link', { name: 'View ticket' })).toBeInTheDocument();
+    expectTicketInCentre();
   });
 
-  it('tears the ticket off when it is dragged away', async () => {
-    await booked();
-    await screen.findByRole('button', { name: 'Tear off ticket' });
-    const paper = screen.getByTestId('ticket-paper');
+  it('brings the ticket to the centre when the paper is tapped', async () => {
+    const paper = await printedPaper();
+
+    fireEvent.pointerDown(paper, { pointerId: 1, clientX: 200, clientY: 200 });
+    fireEvent.pointerUp(paper, { pointerId: 1, clientX: 201, clientY: 200 });
+
+    expectTicketInCentre();
+  });
+
+  it('brings the ticket to the centre when it is pulled off', async () => {
+    const paper = await printedPaper();
 
     fireEvent.pointerDown(paper, { pointerId: 1, clientX: 200, clientY: 200 });
     fireEvent.pointerMove(paper, { pointerId: 1, clientX: 230, clientY: 60 });
     fireEvent.pointerUp(paper, { pointerId: 1, clientX: 230, clientY: 60 });
 
-    expect(screen.getByRole('button', { name: 'Ticket taken' })).toBeInTheDocument();
+    expectTicketInCentre();
+  });
+
+  it('leaves the ticket in the printer when it is only nudged', async () => {
+    const paper = await printedPaper();
+
+    fireEvent.pointerDown(paper, { pointerId: 1, clientX: 200, clientY: 200 });
+    fireEvent.pointerMove(paper, { pointerId: 1, clientX: 200, clientY: 175 });
+    fireEvent.pointerUp(paper, { pointerId: 1, clientX: 200, clientY: 175 });
+
+    expect(screen.queryByRole('button', { name: 'Print ticket' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Tear off ticket' })).toBeEnabled();
+  });
+
+  it('prints the ticket from the centre of the screen', async () => {
+    const print = vi.fn();
+    window.print = print;
+    const { user } = await booked();
+    await user.click(await screen.findByRole('button', { name: 'Tear off ticket' }));
+
+    await user.click(screen.getByRole('button', { name: 'Print ticket' }));
+
+    expect(print).toHaveBeenCalledOnce();
   });
 
   it('goes through booking, booked and printing when motion is allowed', async () => {
