@@ -1,9 +1,14 @@
-# Keep local secrets and data out of command-line deployments.
-.env
-.env.*
-.data
-.claude
+# What the deployment does not need. This file replaces .gitignore for uploads, so it
+# repeats the local-only paths. The chat history alone is larger than the upload limit.
+node_modules
+dist
 coverage
-playwright-report
-test-results
-prompts
+.env*
+.claude
+/.data
+/docs
+/e2e
+/playwright-report
+/prompts
+/submission
+/test-results
