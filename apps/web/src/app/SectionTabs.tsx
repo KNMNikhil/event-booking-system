@@ -14,7 +14,7 @@ export function SectionTabs() {
 
   return (
     <nav aria-label="Sections" className="border-line/60 border-t">
-      <ul className="no-scrollbar mx-auto flex max-w-7xl gap-1 overflow-x-auto px-2 sm:px-4">
+      <ul className="no-scrollbar flex gap-1 overflow-x-auto px-1 sm:px-3">
         {[HOME, ...SECTIONS.filter((section) => section.category !== 'other')].map(
           ({ category, label, icon: Icon }) => {
             const active = pathname === '/' && current === category;
@@ -26,6 +26,9 @@ export function SectionTabs() {
               <li key={label} className="shrink-0">
                 <Link
                   to={{ pathname: '/', search: search.toString() }}
+                  onClick={() => {
+                    if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
                   aria-current={active ? 'page' : undefined}
                   className={cx(
                     'group relative flex items-center gap-2 px-3 py-3 text-sm font-medium transition-colors',

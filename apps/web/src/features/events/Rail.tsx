@@ -1,14 +1,16 @@
 import type { EventDto } from '@ebs/shared';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { useRef } from 'react';
+import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
+import { useState } from 'react';
 import { Link } from 'react-router';
 import { cx } from '../../lib/cx';
 import { formatDateTime, formatPrice } from '../../lib/format';
 import { sectionFor } from '../../lib/sections';
+import { useAutoAdvance } from '../../lib/useAutoAdvance';
 import { Poster } from './Poster';
+import { useLoopingRow } from './useLoopingRow';
 
 const arrow =
-  'border-line hover:bg-ink hover:text-on-ink hidden rounded-full border p-2 transition-colors sm:block';
+  'border-line hover:bg-ink hover:text-on-ink rounded-full border p-2 transition-colors';
 
 interface Props {
   title: string;
@@ -17,16 +19,16 @@ interface Props {
   to?: string;
   /** Tall artwork, the way film posters hang. */
   tall?: boolean;
+  /** Move along by itself every few seconds. */
+  auto?: boolean;
 }
 
-/** A sideways-scrolling row of events. */
-export function Rail({ title, events, to, tall }: Props) {
-  const track = useRef<HTMLUListElement>(null);
-  const scroll = (direction: number) =>
-    track.current?.scrollBy?.({
-      left: direction * track.current.clientWidth * 0.8,
-      behavior: 'smooth',
-    });
+/** A sideways row of events that loops round. */
+export function Rail({ title, events, to, tall, auto }: Props) {
+  const { row, ordered, overflows, move } = useLoopingRow(events);
+  const [paused, setPaused] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  useAutoAdvance(() => move(1), 3500, !auto || !overflows || paused || hovered);
 
   if (events.length === 0) return null;
 
@@ -44,33 +46,50 @@ export function Rail({ title, events, to, tall }: Props) {
               See all
             </Link>
           )}
-          <button
-            type="button"
-            aria-label={`Scroll ${title} left`}
-            className={arrow}
-            onClick={() => scroll(-1)}
-          >
-            <ChevronLeft className="size-4" aria-hidden />
-          </button>
-          <button
-            type="button"
-            aria-label={`Scroll ${title} right`}
-            className={arrow}
-            onClick={() => scroll(1)}
-          >
-            <ChevronRight className="size-4" aria-hidden />
-          </button>
+          {overflows && (
+            <>
+              {auto && (
+                <button
+                  type="button"
+                  aria-label={paused ? `Play ${title}` : `Pause ${title}`}
+                  className={arrow}
+                  onClick={() => setPaused((value) => !value)}
+                >
+                  {paused ? (
+                    <Play className="size-4" aria-hidden />
+                  ) : (
+                    <Pause className="size-4" aria-hidden />
+                  )}
+                </button>
+              )}
+              <button
+                type="button"
+                aria-label={`Scroll ${title} left`}
+                className={arrow}
+                onClick={() => move(-1)}
+              >
+                <ChevronLeft className="size-4" aria-hidden />
+              </button>
+              <button
+                type="button"
+                aria-label={`Scroll ${title} right`}
+                className={arrow}
+                onClick={() => move(1)}
+              >
+                <ChevronRight className="size-4" aria-hidden />
+              </button>
+            </>
+          )}
         </div>
       </div>
       <ul
-        ref={track}
-        className="no-scrollbar -mx-4 flex snap-x scroll-px-4 gap-4 overflow-x-auto px-4 py-1 sm:-mx-1 sm:scroll-px-1 sm:px-1"
+        ref={row}
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+        className="no-scrollbar -mx-4 flex gap-4 overflow-x-auto px-4 py-1 sm:-mx-1 sm:px-1"
       >
-        {events.map((event) => (
-          <li
-            key={event.id}
-            className={cx('shrink-0 snap-start', tall ? 'w-48 sm:w-60' : 'w-64 sm:w-72')}
-          >
+        {ordered.map((event) => (
+          <li key={event.id} className={cx('shrink-0', tall ? 'w-48 sm:w-60' : 'w-64 sm:w-72')}>
             <Link to={`/events/${event.id}`} className="group block">
               <span
                 className={cx(

@@ -10,15 +10,19 @@ interface Props {
   /** Roughly how wide the picture is shown, in device pixels. */
   width?: number;
   className?: string;
+  /** Fetch at once, for pictures that are about to slide into view. */
+  eager?: boolean;
 }
 
 /**
  * The event's photograph, in colour against the black-and-white interface. If it
  * cannot be loaded, the title's initial stands in, so a card is never left broken.
  */
-export function Poster({ name, category, imageUrl, width = 600, className }: Props) {
+export function Poster({ name, category, imageUrl, width = 600, className, eager }: Props) {
   const src = sized(imageUrl ?? CATEGORY_PHOTOS[category], width);
   const [failed, setFailed] = useState<string | null>(null);
+  // Pictures fade in once they arrive instead of popping into place.
+  const [loaded, setLoaded] = useState<string | null>(null);
 
   if (failed === src) {
     return (
@@ -39,12 +43,17 @@ export function Poster({ name, category, imageUrl, width = 600, className }: Pro
 
   return (
     <img
+      ref={(image) => {
+        if (image?.complete && image.naturalWidth > 0) setLoaded(src);
+      }}
       src={src}
       alt=""
-      loading="lazy"
+      loading={eager ? 'eager' : 'lazy'}
+      onLoad={() => setLoaded(src)}
       onError={() => setFailed(src)}
       className={cx(
         'size-full object-cover transition duration-700 group-hover:scale-105',
+        loaded === src ? 'opacity-100' : 'opacity-0',
         className,
       )}
     />

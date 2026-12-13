@@ -22,7 +22,7 @@ export function Navbar() {
 
   return (
     <header className="border-line bg-canvas/85 sticky top-0 z-30 border-b backdrop-blur-xl">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-5 gap-y-3 px-4 py-3 sm:px-6">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-3 px-4 py-3 sm:px-6">
         <Link to="/">
           <Logo className="text-2xl" />
         </Link>
@@ -47,7 +47,9 @@ export function Navbar() {
                   </NavLink>
                 )}
               </nav>
-              <span className="text-ink-muted hidden text-sm xl:inline">{user.name}</span>
+              <span className="text-ink-muted hidden px-1 text-sm font-medium sm:inline">
+                {user.name.split(' ')[0]}
+              </span>
               <button
                 type="button"
                 aria-label="Sign out"

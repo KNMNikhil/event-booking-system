@@ -70,14 +70,15 @@ export function activeFilters(params: URLSearchParams) {
   });
 }
 
-const day = (date: Date) => date.toLocaleDateString('en-CA');
+/** yyyy-mm-dd in the visitor's own time zone. */
+export const isoDay = (date: Date) => date.toLocaleDateString('en-CA');
 
 /** Ready-made date ranges, counted from today in the visitor's time zone. */
 export function datePresets(now = new Date()) {
-  const after = (days: number) => day(new Date(now.getTime() + days * 86_400_000));
+  const after = (days: number) => isoDay(new Date(now.getTime() + days * 86_400_000));
   return [
     { label: 'Any date', from: '', to: '' },
-    { label: 'Next 7 days', from: day(now), to: after(7) },
-    { label: 'Next 30 days', from: day(now), to: after(30) },
+    { label: 'Next 7 days', from: isoDay(now), to: after(7) },
+    { label: 'Next 30 days', from: isoDay(now), to: after(30) },
   ];
 }

@@ -23,7 +23,7 @@ export function Showcase({
 
   return (
     <>
-      <Rail title="Curated for you" events={curated(events)} />
+      <Rail title="Curated for you" events={curated(events)} auto />
       <Rail title="Now showing" events={of('movies')} to={sectionLink('movies')} tall />
       <Rail title="On stage" events={of('theatre')} to={sectionLink('theatre')} />
       <Rail title="At the table" events={of('dining')} to={sectionLink('dining')} />

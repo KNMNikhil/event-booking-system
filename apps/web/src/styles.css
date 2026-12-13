@@ -21,6 +21,39 @@
   color-scheme: dark;
 }
 
+/* The page behind the scrollbar is the same black, so no strip or edge shows beside it. */
+html {
+  background: var(--color-canvas);
+  scrollbar-gutter: stable;
+}
+/* The gutter is always reserved, so dialogs need not pad the page when they lock scrolling. */
+body[data-scroll-locked] {
+  margin-right: 0 !important;
+}
+
+/* A slim, borderless scrollbar. */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #383838;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #555555;
+}
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-color: #383838 transparent;
+    scrollbar-width: thin;
+  }
+}
+
 /* White paper on the dark ground: the printed ticket, and buttons laid over photographs. */
 .paper {
   --color-canvas: #fafafa;
@@ -178,4 +211,39 @@
 /* The category row scrolls sideways; its scrollbar would only add noise. */
 .no-scrollbar {
   scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Opacity only, so content changing in place never appears to jump. */
+.animate-fade {
+  animation: fade 0.45s ease-out both;
+}
+
+/* Two sliders laid over one another make a price range; only the handles take the pointer. */
+.range {
+  appearance: none;
+  background: none;
+  pointer-events: none;
+}
+.range::-webkit-slider-thumb {
+  appearance: none;
+  pointer-events: auto;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  border: 4px solid var(--color-ink);
+  background: var(--color-canvas);
+  cursor: grab;
+}
+.range::-moz-range-thumb {
+  pointer-events: auto;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  border: 4px solid var(--color-ink);
+  background: var(--color-canvas);
+  cursor: grab;
 }

@@ -36,9 +36,6 @@ export function Layout() {
             ))}
           </nav>
         </div>
-        <p className="text-ink-muted border-line border-t px-4 py-4 text-center text-xs">
-          A demonstration project: events, venues and tickets are fictional. Photos from Unsplash.
-        </p>
       </footer>
       <AuthModal />
     </div>

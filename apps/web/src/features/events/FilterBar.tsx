@@ -1,41 +1,29 @@
 import { SlidersHorizontal, X } from 'lucide-react';
-import { useState, type InputHTMLAttributes } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Button } from '../../components/ui/Button';
 import { cx } from '../../lib/cx';
+import { DateStrip } from './DateStrip';
 import { activeFilters, datePresets, SORTS, type ViewKey } from './filters';
+import { PriceRange } from './PriceRange';
 
 interface Props {
   params: URLSearchParams;
   venues: string[];
+  /** Days with an event, and the dearest ticket, among everything that can be filtered. */
+  busyDays: Set<string>;
+  priceCeiling: number;
   onChange: (changes: Partial<Record<ViewKey, string>>) => void;
   onClear: () => void;
 }
 
-/** One cell of the filter bar: a small caption over a borderless input. */
-function Segment({
-  label,
-  className,
-  ...input
-}: { label: string } & InputHTMLAttributes<HTMLInputElement>) {
-  return (
-    <label
-      className={cx(
-        'focus-within:bg-accent-soft block min-w-0 cursor-text px-4 py-2.5 transition-colors',
-        className,
-      )}
-    >
-      <span className="text-ink-muted block text-[11px] font-semibold tracking-wider uppercase">
-        {label}
-      </span>
-      <input
-        className="placeholder:text-ink-muted/70 mt-0.5 w-full bg-transparent text-sm outline-none"
-        {...input}
-      />
-    </label>
-  );
-}
+const Caption = ({ children }: { children: ReactNode }) => (
+  <p className="text-ink-muted mb-2 text-[11px] font-semibold tracking-[0.16em] uppercase">
+    {children}
+  </p>
+);
 
-export function FilterBar({ params, venues, onChange, onClear }: Props) {
+export function FilterBar(props: Props) {
+  const { params, venues, busyDays, priceCeiling, onChange, onClear } = props;
   const [expanded, setExpanded] = useState(false);
   const chips = activeFilters(params);
   const from = params.get('from') ?? '';
@@ -44,134 +32,125 @@ export function FilterBar({ params, venues, onChange, onClear }: Props) {
     value: params.get(key) ?? '',
     onChange: (event: { target: { value: string } }) => onChange({ [key]: event.target.value }),
   });
+  const box =
+    'border-line bg-canvas focus-within:border-ink h-11 w-full rounded-xl border px-3.5 text-sm';
 
   return (
-    <div className="mb-8 space-y-3">
+    <div className="mb-8">
       <Button
         variant="secondary"
         size="sm"
-        className="lg:hidden"
+        className="mb-3 lg:hidden"
         aria-expanded={expanded}
         onClick={() => setExpanded((open) => !open)}
       >
         <SlidersHorizontal className="size-4" aria-hidden /> Filters
       </Button>
 
-      <div className={cx('animate-rise space-y-3 lg:block', expanded ? 'block' : 'hidden')}>
-        <div className="border-line bg-surface shadow-soft bg-line grid grid-cols-2 gap-px overflow-hidden rounded-2xl border lg:grid-cols-[1.7fr_1fr_1fr_0.8fr_0.8fr]">
-          <Segment
-            label="Venue"
-            placeholder="Any venue"
-            list="venues"
-            className="bg-surface col-span-2 lg:col-span-1"
-            {...field('venue')}
-          />
-          <Segment
-            label="From date"
-            type="date"
-            max={to || undefined}
-            className="bg-surface"
-            {...field('from')}
-          />
-          <Segment
-            label="To date"
-            type="date"
-            min={from || undefined}
-            className="bg-surface"
-            {...field('to')}
-          />
-          <Segment
-            label="Min price"
-            type="number"
-            min="0"
-            placeholder="₹ 0"
-            className="bg-surface"
-            {...field('minPrice')}
-          />
-          <Segment
-            label="Max price"
-            type="number"
-            min="0"
-            placeholder="₹ Any"
-            className="bg-surface"
-            {...field('maxPrice')}
-          />
-          <datalist id="venues">
-            {venues.map((venue) => (
-              <option key={venue} value={venue} />
-            ))}
-          </datalist>
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap gap-2">
-            {datePresets().map((preset) => {
-              const on = from === preset.from && to === preset.to;
-              return (
-                <button
-                  key={preset.label}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => onChange({ from: preset.from, to: preset.to })}
-                  className={cx(
-                    'rounded-full px-3 py-1.5 text-xs font-medium transition-colors',
-                    on ? 'bg-accent-soft text-ink' : 'text-ink-muted hover:text-ink',
-                  )}
-                >
-                  {preset.label}
-                </button>
-              );
-            })}
+      <div
+        className={cx(
+          'border-line bg-surface shadow-soft rounded-3xl border lg:block',
+          expanded ? 'animate-rise block' : 'hidden',
+        )}
+      >
+        <div className="grid gap-6 p-5 md:grid-cols-3 md:items-end">
+          <div>
+            <Caption>Where</Caption>
+            <input
+              aria-label="Venue"
+              placeholder="Any venue"
+              list="venues"
+              className={cx(box, 'outline-none')}
+              {...field('venue')}
+            />
+            <datalist id="venues">
+              {venues.map((venue) => (
+                <option key={venue} value={venue} />
+              ))}
+            </datalist>
           </div>
-          <div className="flex items-center gap-5 text-sm">
-            <label className="flex cursor-pointer items-center gap-2">
-              <input
-                type="checkbox"
-                className="peer bg-line checked:bg-ink after:bg-surface relative h-5 w-9 cursor-pointer appearance-none rounded-full transition-colors after:absolute after:top-0.5 after:left-0.5 after:size-4 after:rounded-full after:transition-transform checked:after:translate-x-4"
-                checked={params.get('available') === '1'}
-                onChange={(event) => onChange({ available: event.target.checked ? '1' : '' })}
-              />
-              Hide sold out
-            </label>
-            <div className="flex items-center gap-2">
-              <label htmlFor="sort" className="text-ink-muted">
-                Sort by
-              </label>
-              <select
-                id="sort"
-                className="border-line bg-surface h-9 rounded-full border px-3 text-sm font-medium"
-                {...field('sort')}
-              >
+
+          <div>
+            <Caption>Price</Caption>
+            <PriceRange
+              min={params.get('minPrice') ?? ''}
+              max={params.get('maxPrice') ?? ''}
+              ceiling={priceCeiling}
+              onChange={onChange}
+            />
+          </div>
+
+          <div>
+            <Caption>Show</Caption>
+            <div className="flex items-center gap-3">
+              <select aria-label="Sort by" className={box} {...field('sort')}>
                 {SORTS.map(({ value, label }) => (
                   <option key={value} value={value}>
                     {label}
                   </option>
                 ))}
               </select>
+              <label className="flex shrink-0 cursor-pointer items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  className="bg-line checked:bg-ink after:bg-surface relative h-5 w-9 cursor-pointer appearance-none rounded-full transition-colors after:absolute after:top-0.5 after:left-0.5 after:size-4 after:rounded-full after:transition-transform checked:after:translate-x-4"
+                  checked={params.get('available') === '1'}
+                  onChange={(event) => onChange({ available: event.target.checked ? '1' : '' })}
+                />
+                Hide sold out
+              </label>
             </div>
           </div>
         </div>
-      </div>
 
-      {chips.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2">
-          {chips.map((chip) => (
-            <button
-              key={chip.key}
-              type="button"
-              aria-label={`Remove filter: ${chip.label}`}
-              onClick={() => onChange({ [chip.key]: '' })}
-              className="bg-accent-soft hover:bg-line animate-rise inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium"
-            >
-              {chip.label}
-              <X className="size-3" aria-hidden />
-            </button>
-          ))}
-          <Button variant="ghost" size="sm" onClick={onClear}>
+        <div className="border-line border-t p-5">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <Caption>When</Caption>
+            <div className="border-line bg-canvas flex rounded-full border p-1">
+              {datePresets().map((preset) => {
+                const on = from === preset.from && to === preset.to;
+                return (
+                  <button
+                    key={preset.label}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => onChange({ from: preset.from, to: preset.to })}
+                    className={cx(
+                      'rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors',
+                      on ? 'bg-ink text-on-ink' : 'text-ink-muted hover:text-ink',
+                    )}
+                  >
+                    {preset.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          <DateStrip from={from} to={to} busy={busyDays} onChange={onChange} />
+        </div>
+
+        {/* Always here at one height, so choosing a filter never pushes anything around. */}
+        <div className="border-line flex h-16 items-center gap-3 border-t px-5">
+          <div className="no-scrollbar flex min-w-0 flex-1 items-center gap-2 overflow-x-auto">
+            {chips.length === 0 && <p className="text-ink-muted text-sm">No filters applied</p>}
+            {chips.map((chip) => (
+              <button
+                key={chip.key}
+                type="button"
+                aria-label={`Remove filter: ${chip.label}`}
+                onClick={() => onChange({ [chip.key]: '' })}
+                className="bg-accent-soft hover:bg-line animate-fade inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-medium whitespace-nowrap"
+              >
+                {chip.label}
+                <X className="size-3" aria-hidden />
+              </button>
+            ))}
+          </div>
+          <Button variant="ghost" size="sm" disabled={chips.length === 0} onClick={onClear}>
             Clear filters
           </Button>
         </div>
-      )}
+      </div>
     </div>
   );
 }

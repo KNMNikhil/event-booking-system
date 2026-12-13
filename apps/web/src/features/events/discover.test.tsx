@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { anEvent, apiError, eventHandlers, pageOf } from '../../test/fixtures';
@@ -51,10 +51,11 @@ describe('discover page', () => {
     await card('The Lantern Keeper');
 
     await user.type(screen.getByLabelText('Venue'), 'Marigold');
-    await user.type(screen.getByLabelText('Max price'), '500');
+    // The slider tops out at the dearest ticket, here ₹450, so choose less than that.
+    fireEvent.change(screen.getByLabelText('Max price'), { target: { value: '400' } });
 
     await waitFor(() =>
-      expect(queries.at(-1)).toBe('?category=theatre&venue=Marigold&maxPrice=500'),
+      expect(queries.at(-1)).toBe('?category=theatre&venue=Marigold&maxPrice=400'),
     );
     expect(screen.getByRole('link', { name: 'Theatre' })).toHaveAttribute('aria-current', 'page');
   });
