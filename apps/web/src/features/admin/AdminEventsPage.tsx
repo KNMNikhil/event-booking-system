@@ -34,7 +34,8 @@ export function AdminEventsPage() {
   );
 
   return (
-    <>
+    // Room under the table, so a phone can scroll the last row above the pop-up messages.
+    <div className="pb-36 sm:pb-0">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-4xl">Manage events</h1>
@@ -151,6 +152,6 @@ export function AdminEventsPage() {
       {action?.type === 'edit' && <EventFormDialog event={action.event} onClose={close} />}
       {action?.type === 'seats' && <AddSeatsDialog event={action.event} onClose={close} />}
       {action?.type === 'delete' && <DeleteEventDialog event={action.event} onClose={close} />}
-    </>
+    </div>
   );
 }
