@@ -43,6 +43,6 @@ describe('refining the list', () => {
     await user.click(await screen.findByRole('button', { name: 'Remove filter: Venue Marigold' }));
 
     expect(screen.getByLabelText('Venue')).toHaveValue('');
-    expect(screen.getByLabelText('Max price')).toHaveValue(1000);
+    expect(screen.getByLabelText('Max price')).toHaveValue('1000');
   });
 });
