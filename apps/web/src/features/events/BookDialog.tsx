@@ -56,8 +56,18 @@ export function BookDialog({ event, open, onClose }: Props) {
           <p className="font-display animate-rise mt-7 text-2xl" style={delay(250)}>
             Enjoy the show!
           </p>
-          <p className="text-ink-muted animate-rise mt-1.5 mb-7 text-sm" style={delay(350)}>
+          <p className="text-ink-muted animate-rise mt-1.5 text-sm" style={delay(350)}>
             {book.data.tickets} {book.data.tickets === 1 ? 'ticket' : 'tickets'} for {event.name}
+          </p>
+          <p
+            data-testid="total-paid"
+            className="border-line animate-rise mt-5 mb-6 flex items-baseline justify-between border-t border-dashed pt-4"
+            style={delay(400)}
+          >
+            <span className="text-ink-muted text-sm">Total paid</span>{' '}
+            <span className="font-display tabular text-2xl">
+              {formatPrice(book.data.totalPrice)}
+            </span>
           </p>
           <Link
             to={`/bookings?ticket=${book.data.id}`}
