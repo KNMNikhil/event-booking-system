@@ -33,7 +33,7 @@ export default defineConfig({
   projects: [
     {
       name: 'journeys',
-      testMatch: /journeys|accessibility|security/,
+      testMatch: /journeys|accessibility|security|usability/,
       use: devices['Desktop Chrome'],
     },
     { name: 'screenshots', testMatch: /screenshots/, use: devices['Desktop Chrome'] },
