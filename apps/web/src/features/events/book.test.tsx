@@ -49,6 +49,18 @@ describe('booking dialog', () => {
     expect(sent).toEqual({ tickets: 2 });
   });
 
+  it('confirms how much was paid', async () => {
+    server.use(
+      http.post('*/api/events/e1/book', () =>
+        HttpResponse.json({ id: 'b1', tickets: 2, totalPrice: 900 }, { status: 201 }),
+      ),
+    );
+    const { user, dialog } = await openDialog();
+    await user.click(dialog.getByRole('button', { name: 'Confirm booking' }));
+
+    expect(await screen.findByTestId('total-paid')).toHaveTextContent('Total paid ₹900');
+  });
+
   it('shows the reason when the server refuses', async () => {
     server.use(
       http.post('*/api/events/e1/book', () =>
