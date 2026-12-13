@@ -56,7 +56,8 @@ shared with the submission; local development uses the values in [.env.example](
 - Browse without an account; register and sign in from a window over the page (JWT, user and admin roles).
 - A two-row navbar with a city picker and sections for movies, theatre, concerts, comedy, sports,
   dining and conferences, plus curated rows on the home page.
-- One search box for any term, and filters for venue, date range and price.
+- A looping, auto-advancing featured slideshow with a pause button.
+- One search box for any term, and filters for venue, a scrollable date strip and a price slider.
 - A dark, black-and-white interface with photography in colour.
 - Book a chosen number of tickets. The button is disabled for sold-out and started events.
 - My Bookings with upcoming, past and cancelled tabs, cancellation and a printable e-ticket.
