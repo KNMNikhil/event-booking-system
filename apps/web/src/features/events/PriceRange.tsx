@@ -23,11 +23,15 @@ export function PriceRange({ min, max, ceiling, onChange }: Props) {
 
   return (
     <div>
-      <p className="tabular text-sm font-semibold">
-        {formatPrice(low)} – {formatPrice(high)}
-        {!max && '+'}
-      </p>
-      <div className="relative mt-2 h-6">
+      <div className="mb-2 flex items-baseline justify-between gap-2">
+        <p className="text-ink-muted text-[11px] font-semibold tracking-[0.16em] uppercase">
+          Price
+        </p>
+        <p className="tabular text-xs font-semibold">
+          {formatPrice(low)} – {formatPrice(high)}
+        </p>
+      </div>
+      <div className="relative mx-1 my-2.5 h-6">
         <div className="bg-line absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 rounded-full" />
         <div
           className="bg-ink absolute top-1/2 h-1 -translate-y-1/2 rounded-full"

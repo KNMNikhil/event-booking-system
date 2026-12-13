@@ -45,9 +45,9 @@ export function BookDialog({ event, open, onClose }: Props) {
           className="flex flex-col justify-center overflow-hidden text-center"
           style={{ minHeight: formHeight }}
         >
-          <div className="relative mx-auto mt-6 size-20 shrink-0">
+          <div className="relative mx-auto mt-2 size-16 shrink-0">
             <span className="animate-ripple bg-ink absolute inset-0 rounded-full" aria-hidden />
-            <svg viewBox="0 0 48 48" className="animate-rise relative size-20" aria-hidden>
+            <svg viewBox="0 0 48 48" className="animate-rise relative size-16" aria-hidden>
               <circle cx="24" cy="24" r="24" className="fill-ink" />
               <path
                 d="M14 25l7 7 13-15"
@@ -59,10 +59,10 @@ export function BookDialog({ event, open, onClose }: Props) {
               />
             </svg>
           </div>
-          <p className="font-display animate-rise mt-5 text-2xl" style={delay(250)}>
+          <p className="font-display animate-rise mt-3 text-2xl" style={delay(250)}>
             Enjoy the show!
           </p>
-          <p className="text-ink-muted animate-rise mt-2 mb-6 text-sm" style={delay(350)}>
+          <p className="text-ink-muted animate-rise mt-1 mb-4 text-sm" style={delay(350)}>
             {book.data.tickets} {book.data.tickets === 1 ? 'ticket' : 'tickets'} for {event.name}
           </p>
           <Link

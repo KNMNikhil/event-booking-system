@@ -53,7 +53,7 @@ export function FilterBar(props: Props) {
           expanded ? 'animate-rise block' : 'hidden',
         )}
       >
-        <div className="grid gap-6 p-5 md:grid-cols-3 md:items-end">
+        <div className="grid gap-6 p-5 md:grid-cols-3 md:items-start">
           <div>
             <Caption>Where</Caption>
             <input
@@ -70,15 +70,12 @@ export function FilterBar(props: Props) {
             </datalist>
           </div>
 
-          <div>
-            <Caption>Price</Caption>
-            <PriceRange
-              min={params.get('minPrice') ?? ''}
-              max={params.get('maxPrice') ?? ''}
-              ceiling={priceCeiling}
-              onChange={onChange}
-            />
-          </div>
+          <PriceRange
+            min={params.get('minPrice') ?? ''}
+            max={params.get('maxPrice') ?? ''}
+            ceiling={priceCeiling}
+            onChange={onChange}
+          />
 
           <div>
             <Caption>Show</Caption>

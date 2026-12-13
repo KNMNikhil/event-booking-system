@@ -27,7 +27,8 @@ export function SectionTabs() {
                 <Link
                   to={{ pathname: '/', search: search.toString() }}
                   onClick={() => {
-                    if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'smooth' });
+                    // Start the new section from its top at once; it fades in there.
+                    if (window.scrollY > 0) window.scrollTo(0, 0);
                   }}
                   aria-current={active ? 'page' : undefined}
                   className={cx(

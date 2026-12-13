@@ -1,6 +1,7 @@
 import { Link, Outlet, useLocation } from 'react-router';
 import { Logo } from '../components/brand/Logo';
 import { AuthModal } from '../features/auth/AuthModal';
+import { capitalise } from '../lib/format';
 import { SECTIONS } from '../lib/sections';
 import { Navbar } from './Navbar';
 
@@ -25,13 +26,13 @@ export function Layout() {
             </p>
           </div>
           <nav aria-label="Categories" className="flex flex-wrap content-start gap-x-6 gap-y-2">
-            {SECTIONS.map(({ category, label }) => (
+            {SECTIONS.map(({ category }) => (
               <Link
                 key={category}
                 to={`/?category=${category}`}
                 className="text-ink-muted hover:text-ink text-sm"
               >
-                {category === 'other' ? 'Other' : label} tickets
+                {category === 'movies' ? 'Movie' : capitalise(category)} tickets
               </Link>
             ))}
           </nav>
