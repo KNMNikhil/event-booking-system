@@ -76,7 +76,9 @@ test('capture the main screens', async ({ page }) => {
   await page.getByRole('button', { name: 'More tickets' }).click();
   await shot(page, '07-book-tickets');
   await page.getByRole('button', { name: 'Confirm booking' }).click();
-  await expect(page.getByRole('heading', { name: 'Your seats are booked' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Tear off ticket' })).toBeVisible({
+    timeout: 15_000,
+  });
   await page.waitForTimeout(900);
   await shot(page, '13-booking-confirmed');
   await page.getByRole('link', { name: 'View ticket' }).click();

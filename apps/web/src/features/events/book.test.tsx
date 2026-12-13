@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { anEvent, apiError, eventHandlers } from '../../test/fixtures';
@@ -49,16 +49,58 @@ describe('booking dialog', () => {
     expect(sent).toEqual({ tickets: 2 });
   });
 
-  it('confirms how much was paid', async () => {
+  const booked = async () => {
     server.use(
       http.post('*/api/events/e1/book', () =>
         HttpResponse.json({ id: 'b1', tickets: 2, totalPrice: 900 }, { status: 201 }),
       ),
     );
-    const { user, dialog } = await openDialog();
-    await user.click(dialog.getByRole('button', { name: 'Confirm booking' }));
+    const view = await openDialog();
+    await view.user.click(view.dialog.getByRole('button', { name: 'Confirm booking' }));
+    return view;
+  };
+
+  it('prints a ticket showing the event and how much was paid', async () => {
+    await booked();
 
     expect(await screen.findByTestId('total-paid')).toHaveTextContent('Total paid ₹900');
+    const paper = within(screen.getByTestId('ticket-paper'));
+    expect(paper.getByText('The Lantern Keeper')).toBeInTheDocument();
+    expect(paper.getByText('Enjoy the show!')).toBeInTheDocument();
+  });
+
+  it('tears the ticket off with the button', async () => {
+    const { user } = await booked();
+
+    await user.click(await screen.findByRole('button', { name: 'Tear off ticket' }));
+
+    expect(screen.getByRole('button', { name: 'Ticket taken' })).toBeDisabled();
+    expect(screen.getByRole('link', { name: 'View ticket' })).toBeInTheDocument();
+  });
+
+  it('tears the ticket off when it is dragged away', async () => {
+    await booked();
+    await screen.findByRole('button', { name: 'Tear off ticket' });
+    const paper = screen.getByTestId('ticket-paper');
+
+    fireEvent.pointerDown(paper, { pointerId: 1, clientX: 200, clientY: 200 });
+    fireEvent.pointerMove(paper, { pointerId: 1, clientX: 230, clientY: 60 });
+    fireEvent.pointerUp(paper, { pointerId: 1, clientX: 230, clientY: 60 });
+
+    expect(screen.getByRole('button', { name: 'Ticket taken' })).toBeInTheDocument();
+  });
+
+  it('goes through booking, booked and printing when motion is allowed', async () => {
+    window.matchMedia = ((query: string) => ({ matches: true, media: query })) as never;
+    try {
+      await booked();
+
+      for (const name of ['Booking', 'Booked', 'Printing ticket', 'Tear off ticket']) {
+        expect(await screen.findByRole('button', { name }, { timeout: 8000 })).toBeInTheDocument();
+      }
+    } finally {
+      delete (window as { matchMedia?: unknown }).matchMedia;
+    }
   });
 
   it('shows the reason when the server refuses', async () => {
