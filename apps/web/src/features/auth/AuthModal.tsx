@@ -2,7 +2,7 @@ import * as Radix from '@radix-ui/react-dialog';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { loginSchema, registerSchema, type AuthResponse } from '@ebs/shared';
 import { useMutation } from '@tanstack/react-query';
-import { CalendarX2, Eye, EyeOff, QrCode, Ticket, Zap, X } from 'lucide-react';
+import { CalendarX2, Eye, EyeOff, Printer, Ticket, Zap, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router';
@@ -42,7 +42,7 @@ const copy = {
 const PERKS = [
   { icon: Zap, label: 'Instant booking' },
   { icon: Ticket, label: 'Digital tickets' },
-  { icon: QrCode, label: 'QR entry pass' },
+  { icon: Printer, label: 'Printable pass' },
   { icon: CalendarX2, label: 'Easy cancellation' },
 ];
 

@@ -29,7 +29,7 @@ export function Hero({ events }: { events: EventDto[] }) {
           width={1600}
         />
       </div>
-      {/* Keeps the white text readable over any photograph, in both themes. */}
+      {/* Keeps the white text readable over any photograph. */}
       <div className="absolute inset-0 bg-linear-to-t from-black/90 via-black/35 to-transparent" />
       <div className="relative flex w-full flex-col gap-6 p-6 text-white sm:p-10 md:flex-row md:items-end md:justify-between">
         <div>
@@ -43,7 +43,7 @@ export function Hero({ events }: { events: EventDto[] }) {
             {formatDateTime(event.startsAt)} · {event.venue}
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-5">
-            <span data-theme="light" className="rounded-full">
+            <span className="paper rounded-full">
               <BookButton event={event} label="Book tickets" className="bg-surface! text-ink!" />
             </span>
             <p className="tabular text-sm font-semibold">From {formatPrice(event.ticketPrice)}</p>

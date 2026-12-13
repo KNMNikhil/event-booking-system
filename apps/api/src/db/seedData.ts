@@ -190,10 +190,10 @@ export async function seedDatabase(
     await db
       .insert(users)
       .values({ name, email: login.email.toLowerCase(), passwordHash, role })
-      .onConflictDoUpdate({ target: users.email, set: { passwordHash, role } });
+      .onConflictDoUpdate({ target: users.email, set: { name, passwordHash, role } });
   };
   await account('Box Office Admin', 'admin', accounts.admin);
-  await account('Demo Guest', 'user', accounts.user);
+  await account('Ananya Sharma', 'user', accounts.user);
 
   const startsAt = (days: number, hour: number) => {
     const date = clock.now();

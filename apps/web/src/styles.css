@@ -2,23 +2,27 @@
 @import '@fontsource-variable/inter';
 @import '@fontsource-variable/fraunces';
 
-/* Black and white. Red is kept only for errors and destructive actions. */
+/* Black and white, on a dark ground. Red is kept only for errors and destructive actions. */
 @theme {
-  --color-canvas: #fafafa;
-  --color-surface: #ffffff;
-  --color-line: #e3e3e3;
-  --color-ink: #0c0c0c;
-  --color-on-ink: #ffffff;
-  --color-ink-muted: #5e5e5e;
-  --color-accent-soft: #f0f0f0;
-  --color-danger: #a12d27;
+  --color-canvas: #0a0a0a;
+  --color-surface: #131313;
+  --color-line: #2b2b2b;
+  --color-ink: #f4f4f4;
+  --color-on-ink: #0a0a0a;
+  --color-ink-muted: #a6a6a6;
+  --color-accent-soft: #1f1f1f;
+  --color-danger: #f28b82;
   --font-sans: 'Inter Variable', system-ui, sans-serif;
   --font-display: 'Fraunces Variable', Georgia, serif;
   --shadow-soft: 0 1px 2px rgb(0 0 0 / 5%), 0 12px 32px rgb(0 0 0 / 8%);
 }
 
-/* `light` is repeated so a printed-ticket surface can stay light inside the dark theme. */
-[data-theme='light'] {
+:root {
+  color-scheme: dark;
+}
+
+/* White paper on the dark ground: the printed ticket, and buttons laid over photographs. */
+.paper {
   --color-canvas: #fafafa;
   --color-surface: #ffffff;
   --color-line: #e3e3e3;
@@ -29,18 +33,6 @@
   --color-danger: #a12d27;
   color-scheme: light;
   color: var(--color-ink);
-}
-
-[data-theme='dark'] {
-  --color-canvas: #0a0a0a;
-  --color-surface: #131313;
-  --color-line: #2b2b2b;
-  --color-ink: #f4f4f4;
-  --color-on-ink: #0a0a0a;
-  --color-ink-muted: #a6a6a6;
-  --color-accent-soft: #1f1f1f;
-  --color-danger: #f28b82;
-  color-scheme: dark;
 }
 
 @layer base {

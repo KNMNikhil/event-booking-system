@@ -1,8 +1,6 @@
 import * as Radix from '@radix-ui/react-dialog';
 import type { MyBookingDto } from '@ebs/shared';
-import { Printer, QrCode, X } from 'lucide-react';
-import { QRCodeSVG } from 'qrcode.react';
-import { useState } from 'react';
+import { Printer, X } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
 import { cx } from '../../lib/cx';
 import { formatDate, formatPrice, formatTime } from '../../lib/format';
@@ -35,7 +33,6 @@ interface Props {
 }
 
 export function TicketDialog({ booking, open, instant, onClose }: Props) {
-  const [showQr, setShowQr] = useState(false);
   const { event } = booking;
   const reference = bookingReference(booking.id);
   const cancelled = booking.status === 'cancelled';
@@ -61,11 +58,10 @@ export function TicketDialog({ booking, open, instant, onClose }: Props) {
               </Radix.Close>
             </div>
 
-            {/* A ticket is paper: it stays light in both themes, so codes scan and print well. */}
+            {/* A ticket is paper: it stays white on the dark site, so it reads and prints well. */}
             <div
-              data-theme="light"
               data-print
-              className="bg-surface relative overflow-hidden rounded-3xl px-6 pt-3 pb-6"
+              className="paper bg-surface relative overflow-hidden rounded-3xl px-6 pt-3 pb-6"
             >
               <div className="ring-line -mx-3 aspect-[2/1] overflow-hidden rounded-2xl ring-1">
                 <Poster name={event.name} category={event.category} imageUrl={event.imageUrl} />
@@ -86,15 +82,6 @@ export function TicketDialog({ booking, open, instant, onClose }: Props) {
                 <p className="border-danger text-danger font-display mx-auto w-fit -rotate-6 rounded-lg border-2 px-5 py-1 text-xl uppercase">
                   Cancelled
                 </p>
-              ) : showQr ? (
-                <div className="flex justify-center">
-                  <QRCodeSVG
-                    value={reference}
-                    size={148}
-                    title="Ticket QR code"
-                    fgColor="#0c0c0c"
-                  />
-                </div>
               ) : (
                 <Barcode value={reference} />
               )}
@@ -104,19 +91,9 @@ export function TicketDialog({ booking, open, instant, onClose }: Props) {
             </div>
 
             {!cancelled && (
-              <div className="mt-3 flex gap-3">
-                <Button variant="secondary" className="flex-1" onClick={() => setShowQr((s) => !s)}>
-                  <QrCode className="size-4" aria-hidden />
-                  {showQr ? 'Show barcode' : 'Show QR code'}
-                </Button>
-                <Button
-                  variant="secondary"
-                  aria-label="Print ticket"
-                  onClick={() => window.print()}
-                >
-                  <Printer className="size-4" aria-hidden />
-                </Button>
-              </div>
+              <Button variant="secondary" className="mt-3 w-full" onClick={() => window.print()}>
+                <Printer className="size-4" aria-hidden /> Print ticket
+              </Button>
             )}
           </div>
         </Radix.Content>

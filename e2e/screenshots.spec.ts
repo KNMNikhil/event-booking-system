@@ -6,7 +6,6 @@ import { signIn } from './helpers';
 test.use({
   contextOptions: { reducedMotion: 'reduce' },
   viewport: { width: 1280, height: 800 },
-  colorScheme: 'light',
 });
 
 /** Waits for the photographs on screen, so no card is captured blank. */
@@ -43,14 +42,11 @@ test('capture the main screens', async ({ page }) => {
   await shot(page, '03-sign-up');
   await page.getByRole('button', { name: 'Close' }).click();
 
-  await page.getByRole('button', { name: 'Switch to dark theme' }).click();
-  await shot(page, '04-home-dark');
   await page.getByRole('button', { name: 'Log in' }).click();
   await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
   await page.waitForTimeout(1500);
-  await shot(page, '05-log-in-dark');
+  await shot(page, '05-log-in');
   await page.getByRole('button', { name: 'Close' }).click();
-  await page.getByRole('button', { name: 'Switch to light theme' }).click();
 
   await signIn(page, accounts.user);
   await page.getByRole('article', { name: 'The Lantern Keeper' }).getByRole('link').last().click();

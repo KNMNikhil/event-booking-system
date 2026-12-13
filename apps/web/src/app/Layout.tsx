@@ -9,7 +9,6 @@ import { useAuthModal } from '../features/auth/useAuthModal';
 import { cx } from '../lib/cx';
 import { capitalise } from '../lib/format';
 import { SearchBox } from './SearchBox';
-import { ThemeToggle } from './ThemeToggle';
 
 export function Layout() {
   const { user, signOut } = useAuth();
@@ -59,7 +58,6 @@ export function Layout() {
             <SearchBox />
           </div>
           <div className="ml-auto flex items-center gap-2">
-            <ThemeToggle />
             {user ? (
               <>
                 <span className="text-ink-muted hidden text-sm xl:inline">{user.name}</span>

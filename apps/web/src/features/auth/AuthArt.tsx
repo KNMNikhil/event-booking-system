@@ -5,7 +5,7 @@ import type { AuthMode } from './useAuthModal';
 const STEPS = [
   ['Create your account', 'Just a name, email and password.'],
   ['Pick your seats', 'Plays, gigs, matches and more.'],
-  ['Walk in with your ticket', 'Your QR pass is ready instantly.'],
+  ['Walk in with your ticket', 'Your e-ticket is ready instantly.'],
 ];
 
 const photo = (src: string, shown: boolean) => (
