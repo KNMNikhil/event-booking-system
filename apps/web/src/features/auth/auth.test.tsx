@@ -1,8 +1,8 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { sessionStore } from '../../lib/api/session';
-import { apiError, eventHandlers } from '../../test/fixtures';
+import { apiError, eventHandlers, anEvent } from '../../test/fixtures';
 import { renderApp, sessionFor } from '../../test/renderApp';
 import { server } from '../../test/server';
 
@@ -118,5 +118,26 @@ describe('signing in and out', () => {
   it('shows the admin link only to admins', async () => {
     renderApp('/', { role: 'admin' });
     expect(await screen.findByRole('link', { name: 'Admin' })).toBeInTheDocument();
+  });
+});
+
+describe('admins manage events rather than booking them', () => {
+  it('offers an admin no My Bookings link', async () => {
+    renderApp('/', { role: 'admin' });
+    expect(await screen.findByRole('link', { name: 'Admin' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'My Bookings' })).not.toBeInTheDocument();
+  });
+
+  it('sends an admin who opens My Bookings to the admin panel', async () => {
+    server.use(...eventHandlers([]));
+    renderApp('/bookings', { role: 'admin' });
+    expect(await screen.findByRole('heading', { name: 'Manage events' })).toBeInTheDocument();
+  });
+
+  it('gives an admin no way to book', async () => {
+    server.use(...eventHandlers([anEvent()]));
+    renderApp('/', { role: 'admin' });
+    const card = within(await screen.findByRole('article', { name: 'The Lantern Keeper' }));
+    expect(card.getByRole('button', { name: 'Customers only' })).toBeDisabled();
   });
 });

@@ -9,6 +9,15 @@ const home = (path = '/') => renderApp(path, { role: 'user' });
 const card = async (name: string) => (await screen.findByRole('article', { name })) as HTMLElement;
 
 describe('discover page', () => {
+  it('shows no filters until For you is ready to sit above them', async () => {
+    server.use(...eventHandlers([anEvent()]));
+    home();
+
+    expect(screen.queryByLabelText('Venue')).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Upcoming events' })).not.toBeInTheDocument();
+    expect(await screen.findByLabelText('Venue')).toBeInTheDocument();
+  });
+
   it('shows each upcoming event with its venue and price', async () => {
     server.use(...eventHandlers([anEvent()]));
     home();

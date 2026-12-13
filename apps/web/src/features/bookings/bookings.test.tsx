@@ -88,6 +88,17 @@ describe('my bookings', () => {
 });
 
 describe('e-ticket', () => {
+  it('is the same ticket that was torn off the printer', async () => {
+    withBookings([upcoming]);
+    const { user } = open();
+
+    await user.click(await screen.findByRole('button', { name: 'View ticket' }));
+    const paper = within(screen.getByTestId('ticket-paper'));
+
+    expect(paper.getByText('Enjoy the show!')).toBeInTheDocument();
+    expect(paper.getByTestId('total-paid')).toHaveTextContent('Total paid');
+  });
+
   it('opens with the details, a barcode reference and no QR option', async () => {
     withBookings([upcoming]);
     const { user } = open();
@@ -95,7 +106,7 @@ describe('e-ticket', () => {
     await user.click(await screen.findByRole('button', { name: 'View ticket' }));
     const ticket = within(screen.getByRole('dialog'));
 
-    expect(ticket.getByText('Admits 2')).toBeInTheDocument();
+    expect(ticket.getByText('Admit 2')).toBeInTheDocument();
     expect(ticket.getByText('CUE-7F3A9C21')).toBeInTheDocument();
     expect(ticket.queryByRole('button', { name: /QR|barcode/i })).not.toBeInTheDocument();
     expect(ticket.getByRole('button', { name: 'Print ticket' })).toBeInTheDocument();

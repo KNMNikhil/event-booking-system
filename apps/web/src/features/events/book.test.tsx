@@ -8,7 +8,7 @@ import { server } from '../../test/server';
 const openDialog = async (seatsAvailable = 3) => {
   server.use(
     ...eventHandlers([anEvent({ seatsAvailable })]),
-    // The list behind "View ticket" is fetched ahead once a booking succeeds.
+    // The list behind "My Bookings" is fetched ahead once a booking succeeds.
     http.get('*/api/bookings/me', () =>
       HttpResponse.json({ data: [], meta: { page: 1, limit: 100, total: 0 } }),
     ),
@@ -34,7 +34,7 @@ describe('booking dialog', () => {
     expect(more).toBeDisabled();
   });
 
-  it('books the chosen number of tickets and offers the ticket', async () => {
+  it('books the chosen number of tickets and offers no second view of the ticket', async () => {
     let sent: unknown;
     server.use(
       http.post('*/api/events/e1/book', async ({ request }) => {
@@ -48,10 +48,7 @@ describe('booking dialog', () => {
     await user.click(dialog.getByRole('button', { name: 'Confirm booking' }));
 
     expect(await screen.findByText('Your seats are booked')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'View ticket' })).toHaveAttribute(
-      'href',
-      '/bookings?ticket=b1',
-    );
+    expect(screen.queryByRole('link', { name: 'View ticket' })).not.toBeInTheDocument();
     expect(sent).toEqual({ tickets: 2 });
   });
 
@@ -78,7 +75,7 @@ describe('booking dialog', () => {
   /** The torn ticket is on its own in the middle, with the card gone behind it. */
   const expectTicketInCentre = () => {
     expect(screen.getByRole('button', { name: 'Print ticket' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'View ticket' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'View ticket' })).not.toBeInTheDocument();
     expect(screen.getByTestId('booking-card')).toHaveAttribute('inert');
     expect(screen.getAllByTestId('ticket-paper')).toHaveLength(1);
   };
