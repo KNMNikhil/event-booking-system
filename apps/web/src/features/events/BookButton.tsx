@@ -19,8 +19,8 @@ export function BookButton({ event, label = 'Book', size = 'md', className }: Pr
   const [open, setOpen] = useState(false);
   // Each opening is a fresh form; the old one stays mounted long enough to animate away.
   const [visit, setVisit] = useState(0);
-  const reason = unavailableReason(event);
   const { user } = useAuth();
+  const reason = user?.role === 'admin' ? 'Customers only' : unavailableReason(event);
   const auth = useAuthModal();
 
   return (

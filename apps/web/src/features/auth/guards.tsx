@@ -13,6 +13,11 @@ export function RequireAuth() {
   return <Navigate to={to} replace />;
 }
 
+/** Pages about a customer's own tickets have nothing to show an admin. */
+export function CustomersOnly() {
+  return useAuth().user?.role === 'admin' ? <Navigate to="/admin/events" replace /> : <Outlet />;
+}
+
 /** The API enforces the role; this only avoids showing a screen that could not work. */
 export function RequireAdmin() {
   if (useAuth().user?.role === 'admin') return <Outlet />;

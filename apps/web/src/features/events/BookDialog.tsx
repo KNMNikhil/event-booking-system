@@ -3,7 +3,6 @@ import type { EventDto } from '@ebs/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { Minus, Plus, Printer, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router';
 import { loadMyBookings } from '../../app/pages';
 import { FormError } from '../../components/ui/States';
 import { cx } from '../../lib/cx';
@@ -53,7 +52,7 @@ export function BookDialog({ event, open, onClose }: Props) {
     if (lift) printButton.current?.focus();
   }, [lift]);
 
-  // Fetched ahead, so "View ticket" opens on the ticket without a loading flash.
+  // Fetched ahead, so My Bookings opens without a loading flash.
   useEffect(() => {
     if (!book.isSuccess) return;
     void queryClient.prefetchQuery(myBookingsQuery);
@@ -243,30 +242,16 @@ export function BookDialog({ event, open, onClose }: Props) {
           >
             <X className="size-5" aria-hidden />
           </Radix.Close>
-          {booking && phase === 'ready' && (
-            <div className="animate-rise pointer-events-none fixed inset-x-0 bottom-5 flex justify-center gap-3">
-              {lift && (
-                <button
-                  ref={printButton}
-                  type="button"
-                  onClick={() => window.print()}
-                  className={cx(action, 'bg-[#f4f1ea] text-[#141414] hover:bg-white')}
-                >
-                  <Printer className="size-4" aria-hidden /> Print ticket
-                </button>
-              )}
-              <Link
-                to={`/bookings?ticket=${booking.id}`}
-                state={{ fromBooking: true }}
-                className={cx(
-                  action,
-                  lift
-                    ? 'border border-white/25 bg-black/40 text-white hover:bg-black/60'
-                    : 'bg-[#f4f1ea] text-[#141414] hover:bg-white',
-                )}
+          {lift && (
+            <div className="animate-rise pointer-events-none fixed inset-x-0 bottom-5 flex justify-center">
+              <button
+                ref={printButton}
+                type="button"
+                onClick={() => window.print()}
+                className={cx(action, 'bg-[#f4f1ea] text-[#141414] hover:bg-white')}
               >
-                View ticket
-              </Link>
+                <Printer className="size-4" aria-hidden /> Print ticket
+              </button>
             </div>
           )}
         </Radix.Content>

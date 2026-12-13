@@ -2,7 +2,7 @@ import { lazy, Suspense, type ReactNode } from 'react';
 import { Navigate, Route, Routes } from 'react-router';
 import { ErrorBoundary } from '../components/ui/ErrorBoundary';
 import { Skeleton } from '../components/ui/States';
-import { AuthRedirect, RequireAdmin, RequireAuth } from '../features/auth/guards';
+import { AuthRedirect, CustomersOnly, RequireAdmin, RequireAuth } from '../features/auth/guards';
 import { DiscoverPage } from '../features/events/DiscoverPage';
 import { AdminLayout } from './AdminLayout';
 import { Layout } from './Layout';
@@ -36,7 +36,9 @@ export function AppRoutes() {
         <Route index element={<DiscoverPage />} />
         <Route path="events/:id" element={later(<EventDetailPage />)} />
         <Route element={<RequireAuth />}>
-          <Route path="bookings" element={later(<MyBookingsPage />)} />
+          <Route element={<CustomersOnly />}>
+            <Route path="bookings" element={later(<MyBookingsPage />)} />
+          </Route>
         </Route>
         <Route path="*" element={<NotFoundPage />} />
       </Route>

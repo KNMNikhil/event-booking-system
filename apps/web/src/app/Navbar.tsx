@@ -38,14 +38,16 @@ export function Navbar() {
             {user ? (
               <>
                 <nav aria-label="Account" className="flex gap-1">
-                  <NavLink to="/bookings" className={accountLink}>
-                    <Ticket className="size-4" aria-hidden />
-                    <span className="sr-only md:not-sr-only">My Bookings</span>
-                  </NavLink>
-                  {user.role === 'admin' && (
+                  {/* Admins manage events; bookings belong to customers. */}
+                  {user.role === 'admin' ? (
                     <NavLink to="/admin/events" className={accountLink}>
                       <LayoutDashboard className="size-4" aria-hidden />
                       <span className="sr-only md:not-sr-only">Admin</span>
+                    </NavLink>
+                  ) : (
+                    <NavLink to="/bookings" className={accountLink}>
+                      <Ticket className="size-4" aria-hidden />
+                      <span className="sr-only md:not-sr-only">My Bookings</span>
                     </NavLink>
                   )}
                 </nav>

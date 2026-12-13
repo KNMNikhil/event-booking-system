@@ -1,4 +1,4 @@
-import type { BookingDto, EventDto } from '@ebs/shared';
+import type { BookingDto, MyBookingDto } from '@ebs/shared';
 import { capitalise, formatDate, formatPrice, formatTime } from '../../../lib/format';
 import { CATEGORY_PHOTOS, sized } from '../../../lib/photos';
 import { Barcode } from '../../bookings/Barcode';
@@ -14,8 +14,15 @@ const Line = ({ left, right }: { left: string; right: string }) => (
   </p>
 );
 
-/** The ticket as it comes off the printer. */
-export function TicketPaper({ event, booking }: { event: EventDto; booking: BookingDto }) {
+/** The one ticket there is: as it comes off the printer, and as My Bookings shows it again. */
+export function TicketPaper({
+  event,
+  booking,
+}: {
+  event: MyBookingDto['event'];
+  booking: BookingDto;
+}) {
+  const cancelled = booking.status === 'cancelled';
   const reference = bookingReference(booking.id);
   const photo = sized(event.imageUrl ?? CATEGORY_PHOTOS[event.category], 400);
 
@@ -42,11 +49,19 @@ export function TicketPaper({ event, booking }: { event: EventDto; booking: Book
       <p data-testid="total-paid" className="flex justify-between text-[15px] font-bold">
         <span>Total paid</span> <span>{formatPrice(booking.totalPrice)}</span>
       </p>
-      <div className="mt-2 mb-3">
-        <Line left="Confirmed" right="Free cancellation" />
-      </div>
-      <Barcode value={reference} />
-      <p className="mt-2 text-center">Enjoy the show!</p>
+      {cancelled ? (
+        <p className="border-danger text-danger mx-auto mt-4 w-fit -rotate-6 rounded-lg border-2 px-5 py-1 text-xl font-bold">
+          Cancelled
+        </p>
+      ) : (
+        <>
+          <div className="mt-2 mb-3">
+            <Line left="Confirmed" right="Free cancellation" />
+          </div>
+          <Barcode value={reference} />
+          <p className="mt-2 text-center">Enjoy the show!</p>
+        </>
+      )}
     </div>
   );
 }

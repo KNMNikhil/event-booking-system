@@ -2,50 +2,22 @@ import * as Radix from '@radix-ui/react-dialog';
 import type { MyBookingDto } from '@ebs/shared';
 import { Printer, X } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
-import { cx } from '../../lib/cx';
-import { formatDate, formatPrice, formatTime } from '../../lib/format';
-import { Poster } from '../events/Poster';
-import { Barcode } from './Barcode';
-import { bookingReference } from './reference';
-
-const Detail = ({ label, value, right }: { label: string; value: string; right?: boolean }) => (
-  <div className={right ? 'text-right' : undefined}>
-    <dt className="text-ink-muted text-xs">{label}</dt>
-    <dd className="mt-0.5 text-sm font-semibold">{value}</dd>
-  </div>
-);
-
-/** A perforation: a dashed rule with a notch bitten out of each side of the ticket. */
-const Perforation = () => (
-  <div className="relative my-3" aria-hidden>
-    <div className="border-line border-t border-dashed" />
-    <span className="absolute -top-3 -left-9 size-6 rounded-full bg-neutral-800" />
-    <span className="absolute -top-3 -right-9 size-6 rounded-full bg-neutral-800" />
-  </div>
-);
+import { TicketPaper } from '../events/booking/TicketPaper';
+import '../events/booking/booking.css';
 
 interface Props {
   booking: MyBookingDto;
   open: boolean;
-  /** Skip fading the backdrop in, when the previous window's backdrop was just there. */
-  instant?: boolean;
   onClose: () => void;
 }
 
-export function TicketDialog({ booking, open, instant, onClose }: Props) {
-  const { event } = booking;
-  const reference = bookingReference(booking.id);
+export function TicketDialog({ booking, open, onClose }: Props) {
   const cancelled = booking.status === 'cancelled';
 
   return (
     <Radix.Root open={open} onOpenChange={(next) => !next && onClose()}>
       <Radix.Portal>
-        <Radix.Overlay
-          className={cx(
-            'fixed inset-0 z-40 bg-black/85 backdrop-blur-md',
-            !instant && 'animate-overlay',
-          )}
-        />
+        <Radix.Overlay className="animate-overlay fixed inset-0 z-40 bg-black/65 backdrop-blur-md" />
         <Radix.Content
           aria-describedby={undefined}
           className="animate-modal fixed top-1/2 left-1/2 z-50 max-h-[96dvh] w-[min(23rem,94vw)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto"
@@ -58,36 +30,13 @@ export function TicketDialog({ booking, open, instant, onClose }: Props) {
               </Radix.Close>
             </div>
 
-            {/* A ticket is paper: it stays white on the dark site, so it reads and prints well. */}
+            {/* The same paper that was torn off the printer, so there is only ever one ticket. */}
             <div
               data-print
-              className="paper bg-surface relative overflow-hidden rounded-3xl px-6 pt-3 pb-6"
+              data-testid="ticket-paper"
+              className="book-paper-torn mx-auto w-64 pb-1"
             >
-              <div className="ring-line -mx-3 aspect-[2/1] overflow-hidden rounded-2xl ring-1">
-                <Poster name={event.name} category={event.category} imageUrl={event.imageUrl} />
-              </div>
-              <h2 className="mt-4 text-center text-2xl leading-tight">{event.name}</h2>
-              <Perforation />
-              <dl className="grid grid-cols-2 gap-3">
-                <Detail label="Date" value={formatDate(event.startsAt)} />
-                <Detail label="Time" value={formatTime(event.startsAt)} right />
-                <Detail label="Venue" value={event.venue} />
-                <Detail label="Seating" value="General admission" right />
-                <Detail label="Guests" value={`Admits ${booking.tickets}`} />
-                <Detail label="Total" value={formatPrice(booking.totalPrice)} right />
-              </dl>
-              <Perforation />
-
-              {cancelled ? (
-                <p className="border-danger text-danger font-display mx-auto w-fit -rotate-6 rounded-lg border-2 px-5 py-1 text-xl uppercase">
-                  Cancelled
-                </p>
-              ) : (
-                <Barcode value={reference} />
-              )}
-              <p className="text-ink-muted tabular mt-2 text-center text-xs tracking-widest">
-                {reference}
-              </p>
+              <TicketPaper event={booking.event} booking={booking} />
             </div>
 
             {!cancelled && (

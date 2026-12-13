@@ -60,7 +60,8 @@ manage events and seats.
 - One search box for any term, and filters for venue, a scrollable date strip and a price slider.
 - A dark, black-and-white interface with photography in colour.
 - Book a chosen number of tickets. The button is disabled for sold-out and started events.
-- My Bookings with upcoming, past and cancelled tabs, cancellation and a printable e-ticket.
+- My Bookings with upcoming, past and cancelled tabs, cancellation, and the same printable ticket
+  that was torn off when booking. Admins manage events and do not book.
 - A booking told as a little receipt printer: the ticket feeds out of the card, and tearing or
   tapping it brings it to the centre, ready to print (less motion for visitors who ask for it).
 - A separate admin panel, where signing in as admin lands: add, edit and delete events, add seats,

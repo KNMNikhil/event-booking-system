@@ -35,7 +35,8 @@ export function DiscoverPage() {
   const browse = new URLSearchParams();
   if (section) browse.set('category', section.category);
   if (city) browse.set('city', city);
-  const offered = useEvents(browse.toString()).data?.data ?? [];
+  const browsing = useEvents(browse.toString());
+  const offered = browsing.data?.data ?? [];
   const everything = useEvents('').data?.data;
   useEffect(() => preloadHeroes(everything ?? []), [everything]);
 
@@ -59,6 +60,17 @@ export function DiscoverPage() {
     .slice(0, 5);
   const sectionLink = (category: string) =>
     `/?${new URLSearchParams(city ? { category, city } : { category })}`;
+
+  // The top of the page comes first: nothing is drawn under it until it can take its place.
+  if (!searching && browsing.isPending) {
+    return (
+      <div role="status" aria-label="Loading events" className="min-h-[80vh]">
+        <h1 className="sr-only">Discover events</h1>
+        <Skeleton className="mb-8 h-16 w-64" />
+        <Skeleton className="h-[28rem] sm:h-[30rem]" />
+      </div>
+    );
+  }
 
   return (
     <>

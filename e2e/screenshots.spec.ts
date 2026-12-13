@@ -81,8 +81,11 @@ test('capture the main screens', async ({ page }) => {
   });
   await page.waitForTimeout(900);
   await shot(page, '13-booking-confirmed');
-  await page.getByRole('link', { name: 'View ticket' }).click();
-  await expect(page.getByText('Admits 2')).toBeVisible();
+  await page.getByRole('button', { name: 'Tear off ticket' }).click();
+  await page.getByRole('button', { name: 'Close' }).click();
+  await page.getByRole('link', { name: 'My Bookings' }).click();
+  await page.getByRole('button', { name: 'View ticket' }).first().click();
+  await expect(page.getByText('Admit 2')).toBeVisible();
   await page.waitForTimeout(600);
   await shot(page, '08-e-ticket');
   await page.getByRole('button', { name: 'Close' }).click();
