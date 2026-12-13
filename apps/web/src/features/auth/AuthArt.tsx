@@ -10,7 +10,7 @@ const STEPS = [
 
 const photo = (src: string, shown: boolean) => (
   <img
-    src={sized(src, 1000)}
+    src={sized(src, 800)}
     alt=""
     className={cx(
       'absolute inset-0 size-full object-cover transition duration-700',

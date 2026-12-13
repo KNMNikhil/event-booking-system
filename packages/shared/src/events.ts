@@ -32,8 +32,14 @@ export const createEventSchema = z.strictObject({
     .min(0, 'Seats cannot be negative.')
     .max(MAX_SEATS, 'That is too many seats.'),
   imageUrl: z
-    .url({ protocol: /^https$/, message: 'Use an https image link.' })
-    .max(500)
+    .union(
+      [
+        z.url({ protocol: /^https$/ }).max(500),
+        // A picture that ships with the site.
+        z.string().regex(/^\/photos\/[\w-]+\.webp$/),
+      ],
+      { error: 'Use an https image link.' },
+    )
     .nullish(),
 });
 export type CreateEventInput = z.infer<typeof createEventSchema>;

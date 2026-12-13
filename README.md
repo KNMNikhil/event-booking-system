@@ -195,7 +195,8 @@ tests, the concurrency check and the later visual changes were written after the
   Short-lived tokens with `httpOnly` refresh cookies would be the next step.
 - Tickets are general admission. A theatre seat map is the next feature.
 - No payments, idempotency keys, waitlist or generated API documentation.
-- Photographs are hot-linked from [Unsplash](https://unsplash.com/license).
+- Photographs are from Unsplash, used under the [Unsplash licence](https://unsplash.com/license) and
+  served by the site itself (`scripts/fetch-photos.js` saves them).
 - Events, venues and tickets are invented; the ticket barcode is not scanned anywhere.
 
 ## My AI Usage

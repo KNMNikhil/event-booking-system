@@ -88,7 +88,7 @@ export function BookDialog({ event, open, onClose }: Props) {
   return (
     <Dialog open={open} onClose={onClose} title={event.name} description={summary}>
       <div className="animate-rise mb-4 h-28 overflow-hidden rounded-2xl [@media(max-height:680px)]:hidden">
-        <Poster name={event.name} category={event.category} imageUrl={event.imageUrl} width={900} />
+        <Poster name={event.name} category={event.category} imageUrl={event.imageUrl} width={800} />
       </div>
       <div className="bg-canvas flex items-center justify-between rounded-2xl p-4">
         <div>

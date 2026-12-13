@@ -297,7 +297,7 @@ export async function seedDatabase(
         startsAt: startsAt(days, hour),
         ticketPricePaise: toPaise(price),
         seatsAvailable: seats,
-        imageUrl: PHOTOS[code] && `https://images.unsplash.com/photo-${PHOTOS[code]}`,
+        imageUrl: PHOTOS[code] && `/photos/${PHOTOS[code]}.webp`,
       })),
     )
     .onConflictDoNothing();
