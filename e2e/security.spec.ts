@@ -13,7 +13,6 @@ test('the content security policy blocks nothing the app needs', async ({ page }
   expect(response?.headers()['content-security-policy']).toContain("script-src 'self'");
 
   await signIn(page, accounts.admin);
-  await page.getByRole('link', { name: 'Admin', exact: true }).click();
   await page.getByRole('button', { name: 'Add event' }).click();
   await page.getByRole('button', { name: 'Save event' }).click();
   await expect(page.getByText('Enter the event code.')).toBeVisible();

@@ -21,12 +21,11 @@ test('main screens have no WCAG A or AA violations', async ({ page }) => {
   expect(await violations(page)).toEqual([]);
 
   await signIn(page, accounts.admin);
+  await expect(page.getByRole('row').nth(1)).toBeVisible();
+  expect(await violations(page)).toEqual([]);
+
+  await page.goto('/');
   await page.getByRole('article').first().getByRole('button', { name: 'Book' }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
-  expect(await violations(page)).toEqual([]);
-  await page.getByRole('button', { name: 'Close' }).click();
-
-  await page.getByRole('link', { name: 'Admin', exact: true }).click();
-  await expect(page.getByRole('row').nth(1)).toBeVisible();
   expect(await violations(page)).toEqual([]);
 });

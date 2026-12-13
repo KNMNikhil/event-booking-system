@@ -44,7 +44,6 @@ test('filters narrow the list by category and price', async ({ page }) => {
 
 test('an admin adds, edits, grows and deletes an event', async ({ page }) => {
   await signIn(page, accounts.admin);
-  await page.getByRole('link', { name: 'Admin', exact: true }).click();
   const dialog = page.getByRole('dialog');
 
   await page.getByRole('button', { name: 'Add event' }).click();

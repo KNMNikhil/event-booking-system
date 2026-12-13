@@ -53,9 +53,11 @@ export function AuthModal() {
   const navigate = useNavigate();
 
   // Once signed in, continue to the page that was asked for, if it is inside this site.
+  // Without one, an admin goes to their panel and everyone else stays where they were.
   useEffect(() => {
     if (!user || !mode) return;
     if (next && next.startsWith('/') && !next.startsWith('//')) navigate(next, { replace: true });
+    else if (user.role === 'admin') navigate('/admin/events', { replace: true });
     else close();
   }, [user, mode, next, navigate, close]);
 

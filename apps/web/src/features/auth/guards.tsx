@@ -1,4 +1,5 @@
 import { Navigate, Outlet, useLocation, useSearchParams } from 'react-router';
+import { Layout } from '../../app/Layout';
 import { NotFoundPage } from '../../app/NotFoundPage';
 import { useAuth } from './AuthProvider';
 import type { AuthMode } from './useAuthModal';
@@ -14,7 +15,12 @@ export function RequireAuth() {
 
 /** The API enforces the role; this only avoids showing a screen that could not work. */
 export function RequireAdmin() {
-  return useAuth().user?.role === 'admin' ? <Outlet /> : <NotFoundPage />;
+  if (useAuth().user?.role === 'admin') return <Outlet />;
+  return (
+    <Layout>
+      <NotFoundPage />
+    </Layout>
+  );
 }
 
 /** `/login` and `/register` still work as links: they open the window on the home page. */

@@ -23,7 +23,6 @@ test('moving to another section starts at its top', async ({ page }) => {
 test('the admin page never scrolls sideways on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await signIn(page, accounts.admin);
-  await page.getByRole('link', { name: 'Admin', exact: true }).click();
   await expect(page.getByRole('row').nth(1)).toBeVisible();
   const extra = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -84,7 +83,6 @@ test('the home page loads its pictures from this site only', async ({ page }) =>
 test('a page that fails to download says so and can be reloaded', async ({ page }) => {
   await page.route('**/assets/AdminEventsPage-*.js', (route) => route.abort());
   await signIn(page, accounts.admin);
-  await page.getByRole('link', { name: 'Admin', exact: true }).click();
 
   await expect(page.getByRole('heading', { name: 'This page did not load' })).toBeVisible();
   await page.unroute('**/assets/AdminEventsPage-*.js');

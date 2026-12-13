@@ -1,4 +1,4 @@
-import { lazy, Suspense, useLayoutEffect, useState } from 'react';
+import { lazy, Suspense, useLayoutEffect, useState, type ReactNode } from 'react';
 import { Link, Outlet, useLocation, useNavigationType } from 'react-router';
 import { Logo } from '../components/brand/Logo';
 import { useAuthModal } from '../features/auth/useAuthModal';
@@ -9,7 +9,7 @@ import { loadAuthModal } from './pages';
 
 const AuthModal = lazy(loadAuthModal);
 
-export function Layout() {
+export function Layout({ children }: { children?: ReactNode }) {
   const { pathname, search } = useLocation();
   const section = new URLSearchParams(search).get('category');
   const arrival = useNavigationType();
@@ -29,7 +29,7 @@ export function Layout() {
       <main className="glow mx-auto w-full max-w-7xl min-w-0 flex-1 px-4 py-8 sm:px-6">
         {/* Keyed by page, so moving between pages eases in. */}
         <div key={pathname} className="animate-rise">
-          <Outlet />
+          {children ?? <Outlet />}
         </div>
       </main>
       <footer className="border-line bg-surface border-t">

@@ -1,4 +1,4 @@
-import { createEventSchema, type EventDto } from '@ebs/shared';
+import { createEventSchema, type EventCategory, type EventDto } from '@ebs/shared';
 
 /** What the inputs hold: everything is a string until it is turned into an API request. */
 export interface EventFormValues {
@@ -20,11 +20,14 @@ function toLocalInput(iso: string): string {
   return local.toISOString().slice(0, 16);
 }
 
-export const initialValues = (event?: EventDto): EventFormValues => ({
+export const initialValues = (
+  event?: EventDto,
+  category: EventCategory = 'theatre',
+): EventFormValues => ({
   code: event?.code ?? '',
   name: event?.name ?? '',
   venue: event?.venue ?? '',
-  category: event?.category ?? 'theatre',
+  category: event?.category ?? category,
   startsAt: event ? toLocalInput(event.startsAt) : '',
   ticketPrice: event ? String(event.ticketPrice) : '',
   seatsAvailable: '',

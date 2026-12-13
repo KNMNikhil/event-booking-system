@@ -61,7 +61,8 @@ shared with the submission; local development uses the values in [.env.example](
 - A dark, black-and-white interface with photography in colour.
 - Book a chosen number of tickets. The button is disabled for sold-out and started events.
 - My Bookings with upcoming, past and cancelled tabs, cancellation and a printable e-ticket.
-- Admin console to add, edit and delete events and to add seats.
+- A separate admin panel, where signing in as admin lands: add, edit and delete events, add seats,
+  and sort them by section and city.
 
 ## Tech stack
 

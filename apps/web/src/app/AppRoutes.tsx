@@ -1,9 +1,10 @@
 import { lazy, Suspense, type ReactNode } from 'react';
-import { Route, Routes } from 'react-router';
+import { Navigate, Route, Routes } from 'react-router';
 import { ErrorBoundary } from '../components/ui/ErrorBoundary';
 import { Skeleton } from '../components/ui/States';
 import { AuthRedirect, RequireAdmin, RequireAuth } from '../features/auth/guards';
 import { DiscoverPage } from '../features/events/DiscoverPage';
+import { AdminLayout } from './AdminLayout';
 import { Layout } from './Layout';
 import { NotFoundPage } from './NotFoundPage';
 import { loadAdmin, loadEventDetail, loadMyBookings } from './pages';
@@ -23,14 +24,19 @@ export function AppRoutes() {
     <Routes>
       <Route path="/login" element={<AuthRedirect mode="login" />} />
       <Route path="/register" element={<AuthRedirect mode="register" />} />
+      <Route path="/admin" element={<Navigate to="/admin/events" replace />} />
+      <Route element={<RequireAuth />}>
+        <Route element={<RequireAdmin />}>
+          <Route element={<AdminLayout />}>
+            <Route path="admin/events" element={later(<AdminEventsPage />)} />
+          </Route>
+        </Route>
+      </Route>
       <Route element={<Layout />}>
         <Route index element={<DiscoverPage />} />
         <Route path="events/:id" element={later(<EventDetailPage />)} />
         <Route element={<RequireAuth />}>
           <Route path="bookings" element={later(<MyBookingsPage />)} />
-          <Route element={<RequireAdmin />}>
-            <Route path="admin/events" element={later(<AdminEventsPage />)} />
-          </Route>
         </Route>
         <Route path="*" element={<NotFoundPage />} />
       </Route>

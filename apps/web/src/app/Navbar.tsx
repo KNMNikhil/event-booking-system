@@ -49,9 +49,11 @@ export function Navbar() {
                     </NavLink>
                   )}
                 </nav>
-                <span className="text-ink-muted hidden px-1 text-sm font-medium sm:inline">
-                  {user.name.split(' ')[0]}
-                </span>
+                {user.role === 'user' && (
+                  <span className="text-ink-muted hidden px-1 text-sm font-medium sm:inline">
+                    {user.name.split(' ')[0]}
+                  </span>
+                )}
                 <button
                   type="button"
                   aria-label="Sign out"

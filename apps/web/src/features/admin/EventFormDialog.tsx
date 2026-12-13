@@ -1,4 +1,4 @@
-import { EVENT_CATEGORIES, type EventDto } from '@ebs/shared';
+import { EVENT_CATEGORIES, type EventCategory, type EventDto } from '@ebs/shared';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { Button } from '../../components/ui/Button';
@@ -9,9 +9,16 @@ import { capitalise } from '../../lib/format';
 import { initialValues, toRequest, type EventFormValues } from './eventForm';
 import { useSaveEvent } from './queries';
 
+interface Props {
+  event?: EventDto;
+  /** The section a new event starts in. */
+  category?: EventCategory;
+  onClose: () => void;
+}
+
 /** One form for both adding and editing an event. */
-export function EventFormDialog({ event, onClose }: { event?: EventDto; onClose: () => void }) {
-  const form = useForm<EventFormValues>({ defaultValues: initialValues(event) });
+export function EventFormDialog({ event, category, onClose }: Props) {
+  const form = useForm<EventFormValues>({ defaultValues: initialValues(event, category) });
   const save = useSaveEvent(event?.id);
   const { errors } = form.formState;
 

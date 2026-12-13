@@ -96,7 +96,6 @@ test('capture the main screens', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.getByRole('button', { name: 'Sign out' }).click();
   await signIn(page, accounts.admin);
-  await page.getByRole('link', { name: 'Admin', exact: true }).click();
   await expect(page.getByRole('row').nth(1)).toBeVisible();
   await shot(page, '11-admin');
   await page.getByRole('button', { name: 'Add event' }).click();

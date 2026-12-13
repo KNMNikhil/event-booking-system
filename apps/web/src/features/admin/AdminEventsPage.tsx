@@ -1,11 +1,14 @@
 import type { EventDto } from '@ebs/shared';
 import { Pencil, Plus, Trash2, UserPlus } from 'lucide-react';
 import { useState } from 'react';
+import { useSearchParams } from 'react-router';
 import { Button } from '../../components/ui/Button';
 import { Field } from '../../components/ui/Field';
 import { EmptyState, ErrorState, Skeleton } from '../../components/ui/States';
 import { capitalise, formatDateTime, formatPrice } from '../../lib/format';
+import { sectionFor } from '../../lib/sections';
 import { useDebounced } from '../../lib/useDebounced';
+import { cityOf } from '../../lib/venue';
 import { Poster } from '../events/Poster';
 import { EventFormDialog } from './EventFormDialog';
 import { useAdminEvents } from './queries';
@@ -20,12 +23,25 @@ export function AdminEventsPage() {
   const events = useAdminEvents(useDebounced(search));
   const [action, setAction] = useState<Action>(null);
   const close = () => setAction(null);
-  const rows = events.data?.data ?? [];
+  // The section and city come from the panel's header, and are kept in the address.
+  const [params] = useSearchParams();
+  const category = params.get('category');
+  const city = params.get('city');
+  const section = sectionFor(category);
+  const rows = (events.data?.data ?? []).filter(
+    (event) =>
+      (!section || event.category === section.category) && (!city || cityOf(event.venue) === city),
+  );
 
   return (
     <>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-        <h1 className="text-4xl">Manage events</h1>
+        <div>
+          <h1 className="text-4xl">Manage events</h1>
+          <p className="text-ink-muted mt-2 text-sm">
+            {section?.label ?? 'All sections'} · {city ?? 'All cities'}
+          </p>
+        </div>
         <div className="flex items-end gap-3">
           <Field
             label="Filter by name"
@@ -58,7 +74,7 @@ export function AdminEventsPage() {
       ) : events.isError ? (
         <ErrorState message={events.error.message} onRetry={() => void events.refetch()} />
       ) : rows.length === 0 ? (
-        <EmptyState title="No events" body="Add the first event to get started." />
+        <EmptyState title="No events" body="Nothing here yet. Use Add event to create one." />
       ) : (
         <div className="border-line bg-surface relative overflow-x-auto rounded-2xl border">
           <table className="w-full min-w-[46rem] text-sm">
@@ -129,7 +145,9 @@ export function AdminEventsPage() {
         </div>
       )}
 
-      {action?.type === 'create' && <EventFormDialog onClose={close} />}
+      {action?.type === 'create' && (
+        <EventFormDialog category={section?.category} onClose={close} />
+      )}
       {action?.type === 'edit' && <EventFormDialog event={action.event} onClose={close} />}
       {action?.type === 'seats' && <AddSeatsDialog event={action.event} onClose={close} />}
       {action?.type === 'delete' && <DeleteEventDialog event={action.event} onClose={close} />}
