@@ -11,7 +11,7 @@ import { Button } from '../../components/ui/Button';
 import { Field } from '../../components/ui/Field';
 import { FormError } from '../../components/ui/States';
 import { api } from '../../lib/api/client';
-import { AUTH_PHOTO, sized } from '../../lib/photos';
+import { AuthArt } from './AuthArt';
 import { useAuth } from './AuthProvider';
 import { useAuthModal, type AuthMode } from './useAuthModal';
 
@@ -59,37 +59,20 @@ export function AuthModal() {
     else close();
   }, [user, mode, next, navigate, close]);
 
-  if (user || !mode) return null;
+  // Remembered so the window can animate away still showing what it showed.
+  const [shown, setShown] = useState<AuthMode>('login');
+  if (mode && mode !== shown) setShown(mode);
 
   return (
-    <Radix.Root open onOpenChange={(open) => !open && close()}>
+    <Radix.Root open={!!mode && !user} onOpenChange={(open) => !open && close()}>
       <Radix.Portal>
-        <Radix.Overlay className="fixed inset-0 z-40 bg-black/65 backdrop-blur-md" />
-        <Radix.Content className="animate-rise border-line bg-surface fixed top-1/2 left-1/2 z-50 grid max-h-[94dvh] w-[min(62rem,94vw)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-3xl border shadow-2xl md:grid-cols-[1.05fr_1fr]">
-          <aside className="relative hidden min-h-[38rem] overflow-hidden bg-black md:block">
-            <img
-              src={sized(AUTH_PHOTO, 1000)}
-              alt=""
-              className="absolute inset-0 size-full object-cover"
-            />
-            <div className="halftone absolute inset-0 mix-blend-overlay" aria-hidden />
-            <div
-              className="animate-drift absolute -top-1/4 -left-1/3 h-[150%] w-2/3 rotate-12 bg-linear-to-r from-transparent via-white/12 to-transparent blur-2xl"
-              aria-hidden
-            />
-            <div className="absolute inset-0 bg-linear-to-t from-black via-black/35 to-black/10" />
-            <div className="absolute inset-x-0 bottom-0 p-8 text-white">
-              <p className="font-display text-4xl leading-tight">
-                The house lights dim.
-                <br />
-                Your seat is waiting.
-              </p>
-              <p className="mt-3 text-sm text-white/70">
-                Theatre, concerts, conferences, sport and comedy.
-              </p>
-            </div>
-          </aside>
-          <AuthForm key={mode} mode={mode} />
+        <Radix.Overlay className="animate-overlay fixed inset-0 z-40 bg-black/65 backdrop-blur-md" />
+        {/* A fixed height, so logging in and signing up sit in exactly the same place. */}
+        <Radix.Content className="animate-modal border-line bg-surface fixed top-1/2 left-1/2 z-50 grid h-[min(45rem,94dvh)] w-[min(62rem,94vw)] -translate-x-1/2 -translate-y-1/2 grid-rows-[minmax(0,1fr)] overflow-hidden rounded-3xl border shadow-2xl md:grid-cols-[1.05fr_1fr]">
+          <AuthArt mode={shown} />
+          <div className="overflow-y-auto">
+            <AuthForm key={shown} mode={shown} />
+          </div>
           <Radix.Close
             aria-label="Close"
             className="text-ink-muted hover:bg-accent-soft hover:text-ink absolute top-4 right-4 rounded-full p-2"
@@ -126,22 +109,25 @@ function AuthForm({ mode }: { mode: AuthMode }) {
   const { errors } = form.formState;
 
   return (
-    <section className="px-6 py-10 sm:px-10">
+    <section className="animate-swap flex min-h-full flex-col justify-center px-6 py-8 sm:px-10">
       <Logo className="text-lg" />
       <Radix.Title className="font-display mt-6 text-3xl tracking-tight">{text.title}</Radix.Title>
       <Radix.Description className="text-ink-muted mt-2 text-sm">{text.lead}</Radix.Description>
 
-      <ul className="mt-5 grid grid-cols-2 gap-2">
-        {PERKS.map(({ icon: Icon, label }) => (
-          <li
-            key={label}
-            className="bg-accent-soft text-ink-muted flex items-center gap-2 rounded-xl px-3 py-2.5 text-xs font-medium"
-          >
-            <Icon className="size-4 shrink-0" aria-hidden />
-            {label}
-          </li>
-        ))}
-      </ul>
+      {/* Newcomers get the three steps beside the form instead. */}
+      {mode === 'login' && (
+        <ul className="mt-5 grid grid-cols-2 gap-2">
+          {PERKS.map(({ icon: Icon, label }) => (
+            <li
+              key={label}
+              className="bg-accent-soft text-ink-muted flex items-center gap-2 rounded-xl px-3 py-2.5 text-xs font-medium"
+            >
+              <Icon className="size-4 shrink-0" aria-hidden />
+              {label}
+            </li>
+          ))}
+        </ul>
+      )}
 
       <form
         noValidate

@@ -1,6 +1,6 @@
 import { EVENT_CATEGORIES } from '@ebs/shared';
 import { LogOut } from 'lucide-react';
-import { Link, NavLink, Outlet, useNavigate } from 'react-router';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { Logo } from '../components/brand/Logo';
 import { Button } from '../components/ui/Button';
 import { AuthModal } from '../features/auth/AuthModal';
@@ -15,6 +15,7 @@ export function Layout() {
   const { user, signOut } = useAuth();
   const auth = useAuthModal();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const items = [
     { to: '/', label: 'Discover' },
     ...(user ? [{ to: '/bookings', label: 'My Bookings' }] : []),
@@ -89,7 +90,10 @@ export function Layout() {
         </div>
       </header>
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6">
-        <Outlet />
+        {/* Keyed by page, so moving between pages eases in. */}
+        <div key={pathname} className="animate-rise">
+          <Outlet />
+        </div>
       </main>
       <footer className="border-line bg-surface border-t">
         <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-10 sm:px-6 md:flex-row md:justify-between">

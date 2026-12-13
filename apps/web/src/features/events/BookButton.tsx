@@ -15,6 +15,8 @@ interface Props {
 
 export function BookButton({ event, label = 'Book', size = 'md', className }: Props) {
   const [open, setOpen] = useState(false);
+  // Each opening is a fresh form; the old one stays mounted long enough to animate away.
+  const [visit, setVisit] = useState(0);
   const reason = unavailableReason(event);
   const { user } = useAuth();
   const auth = useAuthModal();
@@ -25,11 +27,17 @@ export function BookButton({ event, label = 'Book', size = 'md', className }: Pr
         size={size}
         className={className}
         disabled={!!reason}
-        onClick={() => (user ? setOpen(true) : auth.open('login'))}
+        onClick={() => {
+          if (!user) return auth.open('login');
+          setVisit((count) => count + 1);
+          setOpen(true);
+        }}
       >
         {reason ?? label}
       </Button>
-      {open && <BookDialog event={event} onClose={() => setOpen(false)} />}
+      {visit > 0 && (
+        <BookDialog key={visit} open={open} event={event} onClose={() => setOpen(false)} />
+      )}
     </>
   );
 }

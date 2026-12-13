@@ -74,6 +74,8 @@ const priceBound = z.coerce.number().min(0, 'Prices cannot be negative.');
 
 export const searchSchema = pageSchema
   .extend({
+    /** Free text matched against everything a visitor might type: name, place, kind, date. */
+    q: optional(z.string().trim().max(150)),
     name: optional(z.string().trim().max(150)),
     venue: optional(z.string().trim().max(150)),
     category: optional(eventCategorySchema),

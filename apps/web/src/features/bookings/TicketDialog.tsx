@@ -4,6 +4,7 @@ import { Printer, QrCode, X } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { useState } from 'react';
 import { Button } from '../../components/ui/Button';
+import { cx } from '../../lib/cx';
 import { formatDate, formatPrice, formatTime } from '../../lib/format';
 import { Poster } from '../events/Poster';
 import { Barcode } from './Barcode';
@@ -18,31 +19,44 @@ const Detail = ({ label, value, right }: { label: string; value: string; right?:
 
 /** A perforation: a dashed rule with a notch bitten out of each side of the ticket. */
 const Perforation = () => (
-  <div className="relative my-4" aria-hidden>
+  <div className="relative my-3" aria-hidden>
     <div className="border-line border-t border-dashed" />
-    <span className="absolute -top-3 -left-9 size-6 rounded-full bg-neutral-950" />
-    <span className="absolute -top-3 -right-9 size-6 rounded-full bg-neutral-950" />
+    <span className="absolute -top-3 -left-9 size-6 rounded-full bg-neutral-900" />
+    <span className="absolute -top-3 -right-9 size-6 rounded-full bg-neutral-900" />
   </div>
 );
 
-export function TicketDialog({ booking, onClose }: { booking: MyBookingDto; onClose: () => void }) {
+interface Props {
+  booking: MyBookingDto;
+  open: boolean;
+  /** Skip fading the backdrop in, when the previous window's backdrop was just there. */
+  instant?: boolean;
+  onClose: () => void;
+}
+
+export function TicketDialog({ booking, open, instant, onClose }: Props) {
   const [showQr, setShowQr] = useState(false);
   const { event } = booking;
   const reference = bookingReference(booking.id);
   const cancelled = booking.status === 'cancelled';
 
   return (
-    <Radix.Root open onOpenChange={(open) => !open && onClose()}>
+    <Radix.Root open={open} onOpenChange={(next) => !next && onClose()}>
       <Radix.Portal>
-        <Radix.Overlay className="fixed inset-0 z-40 bg-neutral-950" />
+        <Radix.Overlay
+          className={cx(
+            'fixed inset-0 z-40 bg-black/65 backdrop-blur-md',
+            !instant && 'animate-overlay',
+          )}
+        />
         <Radix.Content
           aria-describedby={undefined}
-          className="animate-rise fixed inset-0 z-50 overflow-y-auto px-4 py-6"
+          className="animate-modal fixed top-1/2 left-1/2 z-50 max-h-[96dvh] w-[min(23rem,94vw)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-3xl"
         >
-          <div className="mx-auto max-w-sm">
-            <div className="mb-4 flex items-center justify-between text-white">
+          <div>
+            <div className="mb-3 flex items-center justify-between text-white">
               <Radix.Title className="font-display text-lg">Your ticket</Radix.Title>
-              <Radix.Close aria-label="Close" className="rounded-full border border-white/20 p-2.5">
+              <Radix.Close aria-label="Close" className="rounded-full border border-white/25 p-2">
                 <X className="size-4" aria-hidden />
               </Radix.Close>
             </div>
@@ -53,12 +67,12 @@ export function TicketDialog({ booking, onClose }: { booking: MyBookingDto; onCl
               data-print
               className="bg-surface relative overflow-hidden rounded-3xl px-6 pt-3 pb-6"
             >
-              <div className="ring-line -mx-3 aspect-[16/9] overflow-hidden rounded-2xl ring-1">
+              <div className="ring-line -mx-3 aspect-[2/1] overflow-hidden rounded-2xl ring-1">
                 <Poster name={event.name} category={event.category} imageUrl={event.imageUrl} />
               </div>
-              <h2 className="mt-5 text-center text-2xl leading-tight">{event.name}</h2>
+              <h2 className="mt-4 text-center text-2xl leading-tight">{event.name}</h2>
               <Perforation />
-              <dl className="grid grid-cols-2 gap-4">
+              <dl className="grid grid-cols-2 gap-3">
                 <Detail label="Date" value={formatDate(event.startsAt)} />
                 <Detail label="Time" value={formatTime(event.startsAt)} right />
                 <Detail label="Venue" value={event.venue} />
@@ -90,7 +104,7 @@ export function TicketDialog({ booking, onClose }: { booking: MyBookingDto; onCl
             </div>
 
             {!cancelled && (
-              <div className="mt-4 flex gap-3">
+              <div className="mt-3 flex gap-3">
                 <Button variant="secondary" className="flex-1" onClick={() => setShowQr((s) => !s)}>
                   <QrCode className="size-4" aria-hidden />
                   {showQr ? 'Show barcode' : 'Show QR code'}

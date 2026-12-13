@@ -1,6 +1,7 @@
 import * as Tabs from '@radix-ui/react-tabs';
 import type { MyBookingDto } from '@ebs/shared';
-import { Link, useSearchParams } from 'react-router';
+import { useState } from 'react';
+import { Link, useLocation, useSearchParams } from 'react-router';
 import { EmptyState, ErrorState, Skeleton } from '../../components/ui/States';
 import { BookingRow } from './BookingRow';
 import { useMyBookings } from './queries';
@@ -24,6 +25,12 @@ export function MyBookingsPage() {
   const bookings = query.data?.data ?? [];
   // The open ticket lives in the URL, so "View ticket" links work from anywhere.
   const shown = bookings.find((booking) => booking.id === params.get('ticket'));
+  // Arriving straight from a booking, the backdrop is already there and only the ticket moves.
+  const fromBooking = !!(useLocation().state as { fromBooking?: boolean } | null)?.fromBooking;
+  // Remembered so the ticket can animate away after it leaves the URL.
+  const [last, setLast] = useState(shown);
+  if (shown && shown !== last) setLast(shown);
+  const ticket = shown ?? last;
 
   return (
     <div className="mx-auto max-w-4xl">
@@ -79,7 +86,15 @@ export function MyBookingsPage() {
           })}
         </Tabs.Root>
       )}
-      {shown && <TicketDialog booking={shown} onClose={() => setParams({}, { replace: true })} />}
+      {ticket && (
+        <TicketDialog
+          key={ticket.id}
+          booking={ticket}
+          open={!!shown}
+          instant={fromBooking}
+          onClose={() => setParams({}, { replace: true })}
+        />
+      )}
     </div>
   );
 }

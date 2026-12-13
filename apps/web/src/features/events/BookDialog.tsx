@@ -1,36 +1,70 @@
 import type { EventDto } from '@ebs/shared';
-import { Check, Minus, Plus } from 'lucide-react';
-import { useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { Minus, Plus } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { Button } from '../../components/ui/Button';
 import { Dialog } from '../../components/ui/Dialog';
 import { FormError } from '../../components/ui/States';
 import { formatDateTime, formatPrice } from '../../lib/format';
+import { myBookingsQuery } from '../bookings/queries';
+import { Poster } from './Poster';
 import { useBook } from './queries';
 
 const stepper =
   'border-line hover:bg-accent-soft rounded-full border p-3 disabled:cursor-not-allowed disabled:opacity-35';
 
-export function BookDialog({ event, onClose }: { event: EventDto; onClose: () => void }) {
+interface Props {
+  event: EventDto;
+  open: boolean;
+  onClose: () => void;
+}
+
+export function BookDialog({ event, open, onClose }: Props) {
   const [chosen, setChosen] = useState(1);
   const book = useBook(event.id);
+  const queryClient = useQueryClient();
+
+  // Fetched ahead, so "View ticket" opens on the ticket without a loading flash.
+  useEffect(() => {
+    if (book.isSuccess) void queryClient.prefetchQuery(myBookingsQuery);
+  }, [book.isSuccess, queryClient]);
   // The count on screen never exceeds what is left, even if that changes underneath us.
   const tickets = Math.max(1, Math.min(chosen, event.seatsAvailable));
 
+  const delay = (ms: number) => ({ animationDelay: `${ms}ms` });
+
   if (book.isSuccess) {
     return (
-      <Dialog open onClose={onClose} title="Your seats are booked">
-        <div className="text-center">
-          <span className="bg-ink text-on-ink mx-auto flex size-12 items-center justify-center rounded-full">
-            <Check className="size-6" aria-hidden />
-          </span>
-          <p className="text-ink-muted mt-3 text-sm">
-            {book.data.tickets} × {event.name}, {formatDateTime(event.startsAt)}
+      <Dialog open={open} onClose={onClose} title="Your seats are booked">
+        <div className="pb-1 text-center">
+          <div className="relative mx-auto size-20">
+            <span className="animate-ripple bg-ink absolute inset-0 rounded-full" aria-hidden />
+            <svg viewBox="0 0 48 48" className="animate-rise relative size-20" aria-hidden>
+              <circle cx="24" cy="24" r="24" className="fill-ink" />
+              <path
+                d="M14 25l7 7 13-15"
+                fill="none"
+                strokeWidth="3.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="animate-draw stroke-on-ink"
+              />
+            </svg>
+          </div>
+          <p className="font-display animate-rise mt-5 text-2xl" style={delay(250)}>
+            Enjoy the show!
+          </p>
+          <p className="text-ink-muted animate-rise mt-2 text-sm" style={delay(350)}>
+            {book.data.tickets} × {event.name}
+            <br />
+            {formatDateTime(event.startsAt)} · {event.venue}
           </p>
           <Link
             to={`/bookings?ticket=${book.data.id}`}
-            onClick={onClose}
-            className="bg-ink text-on-ink mt-5 inline-flex h-11 items-center rounded-full px-6 text-sm font-medium"
+            state={{ fromBooking: true }}
+            className="bg-ink text-on-ink animate-rise mt-6 inline-flex h-11 w-full items-center justify-center rounded-full px-6 text-sm font-medium"
+            style={delay(450)}
           >
             View ticket
           </Link>
@@ -41,11 +75,14 @@ export function BookDialog({ event, onClose }: { event: EventDto; onClose: () =>
 
   return (
     <Dialog
-      open
+      open={open}
       onClose={onClose}
       title={event.name}
       description={`${formatDateTime(event.startsAt)} · ${event.venue}`}
     >
+      <div className="animate-rise mb-4 h-32 overflow-hidden rounded-2xl">
+        <Poster name={event.name} category={event.category} imageUrl={event.imageUrl} width={900} />
+      </div>
       <div className="bg-canvas flex items-center justify-between rounded-2xl p-4">
         <div>
           <p className="text-sm font-medium">Tickets</p>

@@ -1,4 +1,4 @@
-import { and, asc, count, eq, gt, gte, ilike, lte, type SQL, sql } from 'drizzle-orm';
+import { and, asc, count, eq, gt, gte, ilike, lte, or, type SQL, sql } from 'drizzle-orm';
 import type { Database } from '../../db/client';
 import { isUniqueViolation } from '../../db/errors';
 import { bookings, events } from '../../db/schema';
@@ -9,6 +9,7 @@ export type NewEvent = typeof events.$inferInsert;
 export interface EventFilters {
   /** Only events starting after this moment. */
   startsAfter?: Date;
+  q?: string;
   name?: string;
   venue?: string;
   category?: EventRecord['category'];
@@ -21,9 +22,41 @@ export interface EventFilters {
 /** Makes user text match literally inside an ILIKE pattern. */
 const contains = (text: string) => `%${text.replace(/[\\%_]/g, '\\$&')}%`;
 
+/** Venues are in India, so a date typed into the search box means the Indian date. */
+const localStart = sql`(${events.startsAt} at time zone 'Asia/Kolkata')`;
+
+/** Everything about an event as one string, including the other words people use for its kind. */
+const searchable = sql`concat_ws(' ', ${events.name}, ${events.venue}, ${events.code},
+  ${events.description},
+  case ${events.category}::text
+    when 'theatre' then 'theatre theater play plays drama'
+    when 'concert' then 'concert concerts music gig gigs'
+    when 'comedy' then 'comedy stand-up standup'
+    when 'sports' then 'sports sport match matches game games'
+    when 'conference' then 'conference conferences summit talk talks'
+    else 'other'
+  end,
+  to_char(${localStart}, 'YYYY-MM-DD FMDD Mon FMMonth YYYY FMDay'))`;
+
+/** Each word must match something. A bare day number ("22", "6th") means the day of the month. */
+function matchesTerms(text: string): SQL | undefined {
+  const terms = text.split(/\s+/).filter(Boolean).slice(0, 8);
+  return and(
+    ...terms.map((term) => {
+      const day = /^(\d{1,2})(st|nd|rd|th)?$/i.exec(term)?.[1];
+      if (!day) return sql`${searchable} ilike ${contains(term)}`;
+      return or(
+        sql`extract(day from ${localStart}) = ${Number(day)}`,
+        ilike(events.name, contains(term)),
+      );
+    }),
+  );
+}
+
 function toWhere(f: EventFilters): SQL | undefined {
   return and(
     f.startsAfter && gt(events.startsAt, f.startsAfter),
+    f.q ? matchesTerms(f.q) : undefined,
     f.name ? ilike(events.name, contains(f.name)) : undefined,
     f.venue ? ilike(events.venue, contains(f.venue)) : undefined,
     f.category && eq(events.category, f.category),

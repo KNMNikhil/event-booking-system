@@ -2,12 +2,12 @@ import { Search } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router';
 
-/** The header search. It writes `?name=` on the Discover page, after a short pause in typing. */
+/** The header search. It writes `?q=` on the Discover page, after a short pause in typing. */
 export function SearchBox() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [params] = useSearchParams();
-  const applied = pathname === '/' ? (params.get('name') ?? '') : '';
+  const applied = pathname === '/' ? (params.get('q') ?? '') : '';
   const [text, setText] = useState(applied);
   const [lastApplied, setLastApplied] = useState(applied);
 
@@ -21,8 +21,8 @@ export function SearchBox() {
     if (text === applied) return;
     const timer = setTimeout(() => {
       const next = new URLSearchParams(pathname === '/' ? params : undefined);
-      if (text) next.set('name', text);
-      else next.delete('name');
+      if (text) next.set('q', text);
+      else next.delete('q');
       navigate({ pathname: '/', search: next.toString() }, { replace: pathname === '/' });
     }, 300);
     return () => clearTimeout(timer);
@@ -34,7 +34,7 @@ export function SearchBox() {
       <input
         type="search"
         aria-label="Search events"
-        placeholder="Search for plays, concerts, matches…"
+        placeholder="Search shows, venues, cities, dates…"
         value={text}
         onChange={(event) => setText(event.target.value)}
         className="w-full bg-transparent text-sm outline-none"

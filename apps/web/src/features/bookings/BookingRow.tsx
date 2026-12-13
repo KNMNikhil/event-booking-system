@@ -17,7 +17,7 @@ export function BookingRow({ booking, onView }: { booking: MyBookingDto; onView:
   const cancelled = booking.status === 'cancelled';
 
   return (
-    <li className="bg-surface border-line flex overflow-hidden rounded-2xl border">
+    <li className="bg-surface border-line flex flex-col overflow-hidden rounded-2xl border sm:flex-row">
       <div className={cx('relative hidden w-36 shrink-0 sm:block', cancelled && 'opacity-40')}>
         <Poster
           name={event.name}
@@ -44,19 +44,25 @@ export function BookingRow({ booking, onView }: { booking: MyBookingDto; onView:
           {cancelled ? 'Cancelled' : 'Confirmed'}
         </span>
       </div>
-      <div className="border-line flex w-36 shrink-0 flex-col items-end justify-between gap-3 border-l border-dashed p-4">
-        <div className="text-right">
-          <p className="tabular font-semibold">{formatPrice(booking.totalPrice)}</p>
+      <div className="border-line flex items-center justify-between gap-4 border-t border-dashed p-4 sm:w-48 sm:shrink-0 sm:flex-col sm:justify-center sm:border-t-0 sm:border-l">
+        <div className="sm:text-center">
+          <p className="tabular text-lg font-semibold">{formatPrice(booking.totalPrice)}</p>
           <p className="text-ink-muted text-xs">
             {booking.tickets} {booking.tickets === 1 ? 'ticket' : 'tickets'}
           </p>
         </div>
-        <div className="flex flex-col items-end gap-1">
-          <Button size="sm" variant="secondary" onClick={onView}>
+        {/* Equal-width buttons, so their labels line up on one centre. */}
+        <div className="flex w-40 flex-col gap-2">
+          <Button size="sm" variant="secondary" className="w-full" onClick={onView}>
             View ticket
           </Button>
           {booking.cancellable && (
-            <Button size="sm" variant="ghost" onClick={() => setConfirming(true)}>
+            <Button
+              size="sm"
+              variant="ghost"
+              className="w-full"
+              onClick={() => setConfirming(true)}
+            >
               Cancel booking
             </Button>
           )}

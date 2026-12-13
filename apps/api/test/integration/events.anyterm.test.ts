@@ -27,7 +27,7 @@ describe('searching by any term', () => {
       name: 'City Finals',
       category: 'sports',
       venue: 'Riverside Stadium, Chennai',
-      startsAt: new Date('2027-03-12T10:30:00Z'),
+      startsAt: new Date('2027-03-13T10:30:00Z'),
     });
   });
   afterAll(() => ctx.close());
@@ -49,7 +49,7 @@ describe('searching by any term', () => {
     ['february', 'Small Talk'],
     ['friday', 'The Lantern Keeper'],
     ['22 Jan', 'The Lantern Keeper'],
-    ['2027-03-12', 'City Finals'],
+    ['2027-03-13', 'City Finals'],
     ['6th feb', 'Small Talk'],
   ])('finds "%s"', async (term, expected) => {
     expect(await search(term)).toEqual([expected]);

@@ -17,11 +17,11 @@ export function Dialog({ open, onClose, title, description, children, className 
   return (
     <Radix.Root open={open} onOpenChange={(next) => !next && onClose()}>
       <Radix.Portal>
-        <Radix.Overlay className="fixed inset-0 z-40 bg-black/65 backdrop-blur-md" />
+        <Radix.Overlay className="animate-overlay fixed inset-0 z-40 bg-black/65 backdrop-blur-md" />
         <Radix.Content
           {...(description ? {} : { 'aria-describedby': undefined })}
           className={cx(
-            'bg-surface shadow-soft animate-rise fixed inset-x-0 bottom-0 z-50 max-h-[92dvh]',
+            'bg-surface shadow-soft animate-modal fixed inset-x-0 bottom-0 z-50 max-h-[92dvh]',
             'overflow-y-auto rounded-t-3xl p-6',
             'sm:inset-x-auto sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:w-[min(28rem,92vw)]',
             'sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-3xl',

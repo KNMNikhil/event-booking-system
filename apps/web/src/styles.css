@@ -78,6 +78,65 @@
   animation: rise 0.35s ease-out both;
 }
 
+/* Windows fade and lift in, and leave the same way. */
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+  }
+}
+.animate-overlay[data-state='open'] {
+  animation: fade 0.3s ease-out both;
+}
+.animate-overlay[data-state='closed'] {
+  animation: fade 0.2s ease-in reverse both;
+}
+.animate-modal[data-state='open'] {
+  animation: pop 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.animate-modal[data-state='closed'] {
+  animation: pop 0.2s ease-in reverse both;
+}
+
+@keyframes swap {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+}
+.animate-swap {
+  animation: swap 0.35s ease-out both;
+}
+
+/* The booking confirmation: the tick draws itself inside a soft ripple. */
+@keyframes draw {
+  from {
+    stroke-dashoffset: 40;
+  }
+}
+.animate-draw {
+  stroke-dasharray: 40;
+  animation: draw 0.5s 0.25s ease-out both;
+}
+@keyframes ripple {
+  from {
+    opacity: 0.5;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+.animate-ripple {
+  animation: ripple 1s 0.2s ease-out both;
+}
+
 @keyframes drift {
   to {
     transform: translateX(35%);
@@ -92,6 +151,7 @@
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
@@ -101,6 +161,13 @@
 @media print {
   body * {
     visibility: hidden;
+  }
+  /* The ticket sits in a centred window; undo that so it prints from the corner. */
+  [role='dialog'] {
+    position: static !important;
+    translate: none !important;
+    animation: none !important;
+    overflow: visible !important;
   }
   [data-print],
   [data-print] * {

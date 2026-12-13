@@ -3,7 +3,7 @@ import { capitalise, formatDate, formatPrice } from '../../lib/format';
 
 /** Filter names match the API's search parameters, so the URL can be passed straight through. */
 export const FILTER_KEYS = [
-  'name',
+  'q',
   'category',
   'venue',
   'from',
@@ -43,7 +43,7 @@ export function arrange(events: EventDto[], params: URLSearchParams): EventDto[]
 }
 
 const LABELS: Record<FilterKey, string> = {
-  name: 'Search',
+  q: 'Search',
   category: 'Category',
   venue: 'Venue',
   from: 'From',

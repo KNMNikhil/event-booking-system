@@ -3,11 +3,12 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { api } from '../../lib/api/client';
 import { useRefreshBookingData } from '../events/queries';
 
-export const useMyBookings = () =>
-  useQuery({
-    queryKey: ['bookings'],
-    queryFn: () => api<Page<MyBookingDto>>('/bookings/me?limit=100'),
-  });
+export const myBookingsQuery = {
+  queryKey: ['bookings'],
+  queryFn: () => api<Page<MyBookingDto>>('/bookings/me?limit=100'),
+};
+
+export const useMyBookings = () => useQuery(myBookingsQuery);
 
 export function useCancelBooking() {
   const refresh = useRefreshBookingData();
