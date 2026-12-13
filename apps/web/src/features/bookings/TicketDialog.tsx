@@ -21,8 +21,8 @@ const Detail = ({ label, value, right }: { label: string; value: string; right?:
 const Perforation = () => (
   <div className="relative my-3" aria-hidden>
     <div className="border-line border-t border-dashed" />
-    <span className="absolute -top-3 -left-9 size-6 rounded-full bg-neutral-900" />
-    <span className="absolute -top-3 -right-9 size-6 rounded-full bg-neutral-900" />
+    <span className="absolute -top-3 -left-9 size-6 rounded-full bg-neutral-800" />
+    <span className="absolute -top-3 -right-9 size-6 rounded-full bg-neutral-800" />
   </div>
 );
 
@@ -45,13 +45,13 @@ export function TicketDialog({ booking, open, instant, onClose }: Props) {
       <Radix.Portal>
         <Radix.Overlay
           className={cx(
-            'fixed inset-0 z-40 bg-black/65 backdrop-blur-md',
+            'fixed inset-0 z-40 bg-black/85 backdrop-blur-md',
             !instant && 'animate-overlay',
           )}
         />
         <Radix.Content
           aria-describedby={undefined}
-          className="animate-modal fixed top-1/2 left-1/2 z-50 max-h-[96dvh] w-[min(23rem,94vw)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-3xl"
+          className="animate-modal fixed top-1/2 left-1/2 z-50 max-h-[96dvh] w-[min(23rem,94vw)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto"
         >
           <div>
             <div className="mb-3 flex items-center justify-between text-white">

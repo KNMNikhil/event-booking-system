@@ -27,6 +27,10 @@ shared with the submission; local development uses the values in [.env.example](
 | -------------------------------------------------- | ----------------------------------------------------------------------- |
 | ![Sign-up window](docs/screenshots/03-sign-up.png) | ![Log-in window in the dark theme](docs/screenshots/05-log-in-dark.png) |
 
+| Booking confirmed                                                  |
+| ------------------------------------------------------------------ |
+| ![Booking confirmation](docs/screenshots/13-booking-confirmed.png) |
+
 | Booking                                                 | E-ticket                                      |
 | ------------------------------------------------------- | --------------------------------------------- |
 | ![Booking dialog](docs/screenshots/07-book-tickets.png) | ![E-ticket](docs/screenshots/08-e-ticket.png) |
@@ -103,21 +107,24 @@ All `/api/events` and `/api/bookings` routes need `Authorization: Bearer <token>
 not signed in use two read-only routes under `/api/public/events`, so the protected routes stay as
 the assessment specifies them.
 
-| Method | Path                        | Who    | Purpose                                                                            |
-| ------ | --------------------------- | ------ | ---------------------------------------------------------------------------------- |
-| POST   | `/api/auth/register`        | anyone | Create an account                                                                  |
-| POST   | `/api/auth/login`           | anyone | Get a token                                                                        |
-| GET    | `/api/events`               | user   | Upcoming events                                                                    |
-| GET    | `/api/events/search`        | user   | `name`, `venue`, `category`, `from`, `to`, `minPrice`, `maxPrice`, `page`, `limit` |
-| GET    | `/api/events/:id`           | user   | One event                                                                          |
-| POST   | `/api/events`               | admin  | Add an event                                                                       |
-| PUT    | `/api/events/:id`           | admin  | Update details (not the seat count)                                                |
-| DELETE | `/api/events/:id`           | admin  | Delete an event                                                                    |
-| POST   | `/api/events/:id/add-seats` | admin  | `{ "seats": 10 }`                                                                  |
-| POST   | `/api/events/:id/book`      | user   | `{ "tickets": 2 }`                                                                 |
-| GET    | `/api/bookings/me`          | user   | Your bookings                                                                      |
-| POST   | `/api/bookings/:id/cancel`  | owner  | Cancel and return the seats                                                        |
-| GET    | `/api/health`               | anyone | Service and database status                                                        |
+`q` backs the single search box: every word must match the name, venue, description, code, kind of
+event (including words like "theater", "gig" or "match") or the date in India time.
+
+| Method | Path                        | Who    | Purpose                                                                                            |
+| ------ | --------------------------- | ------ | -------------------------------------------------------------------------------------------------- |
+| POST   | `/api/auth/register`        | anyone | Create an account                                                                                  |
+| POST   | `/api/auth/login`           | anyone | Get a token                                                                                        |
+| GET    | `/api/events`               | user   | Upcoming events                                                                                    |
+| GET    | `/api/events/search`        | user   | `q` (any term), `name`, `venue`, `category`, `from`, `to`, `minPrice`, `maxPrice`, `page`, `limit` |
+| GET    | `/api/events/:id`           | user   | One event                                                                                          |
+| POST   | `/api/events`               | admin  | Add an event                                                                                       |
+| PUT    | `/api/events/:id`           | admin  | Update details (not the seat count)                                                                |
+| DELETE | `/api/events/:id`           | admin  | Delete an event                                                                                    |
+| POST   | `/api/events/:id/add-seats` | admin  | `{ "seats": 10 }`                                                                                  |
+| POST   | `/api/events/:id/book`      | user   | `{ "tickets": 2 }`                                                                                 |
+| GET    | `/api/bookings/me`          | user   | Your bookings                                                                                      |
+| POST   | `/api/bookings/:id/cancel`  | owner  | Cancel and return the seats                                                                        |
+| GET    | `/api/health`               | anyone | Service and database status                                                                        |
 
 Errors have one shape:
 
